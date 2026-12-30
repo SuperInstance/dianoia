@@ -1,0 +1,22 @@
+[package]
+name = "dianoia-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The domain-blind mind: anonymous observation bits, actions and outcomes; bit evidence and discovered conjunction concepts grown by integer counting; a deterministic grid-argmax policy; a closed reason grammar over discovered concepts; PLATO-room salted commitments; one mind, many worlds, one evolving identity digest."
+readme = "README.md"
+keywords = ["agent", "deterministic", "reinforcement-learning", "no_std", "reasoning"]
+categories = ["algorithms", "no-std"]
+
+[lib]
+name = "dianoia_core"
+path = "src/lib.rs"
+
+[dependencies]
+plato-room-core = "0.1"
+
+[lints]
+workspace = true

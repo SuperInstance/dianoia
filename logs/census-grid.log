@@ -1,0 +1,41 @@
+mind a3ed9fb028700e0660fa8172807bf158ba741c97bbe842141d70f120e8b908ce
+seed 7 facets 1 concepts 324 steps 764
+
+facet ae5d0e283128bcf9c37021964691fc8b04161db193a87483035fcfe2b4609282 steps 764
+world grid outcomes 50240-8256 concepts 324/512
+bits
+  b2 evidence 12544-0 weight 6968
+  b19 evidence 0-3968 weight -6120
+  b21 evidence 2048-0 weight 5632
+  b26 evidence 1216-64 weight 2168
+  b25 evidence 26048-2368 weight 1768
+  a1 evidence 38976-4032 weight 1672
+  b7 evidence 38528-4224 weight 1632
+  b15 evidence 38528-4224 weight 1632
+  b1 evidence 12544-1536 weight 1552
+  b6 evidence 13824-2304 weight 1320
+  b11 evidence 81856-14016 weight 1296
+  a34 evidence 83200-14592 weight 1288
+  b24 evidence 26560-4672 weight 1280
+  b0 evidence 56768-12480 weight 1120
+concepts
+  c0 bits b13,a1 evidence 406-768 born 36
+  c1 bits b4,b13 evidence 14947-4552 born 36
+  c2 bits b13,a0 evidence 42229-9400 born 44
+  c3 bits b11,a0 evidence 42511-9872 born 46
+  c4 bits b11,a1 evidence 36972-3456 born 64
+  c5 bits b11,a0 evidence 41299-9568 born 64
+  c6 bits b7,b11 evidence 36891-3776 born 64
+  c7 bits b11,b13 evidence 41418-9168 born 65
+  c8 bits b7,a1 evidence 36592-3264 born 76
+  c9 bits b7,b15 evidence 36147-3904 born 76
+  c10 bits b11,b23 evidence 27787-6880 born 78
+  c11 bits b23,a0 evidence 27720-6952 born 79
+  c12 bits b13,a0 evidence 40396-9008 born 84
+  c13 bits b11,a1 evidence 35744-3376 born 84
+  c14 bits b11,a0 evidence 40341-9016 born 87
+  c15 bits b5,a0 evidence 13802-3072 born 87
+  c16 bits b11,b13 evidence 39753-8590 born 94
+  c17 bits b6,a0 evidence 13204-2152 born 98
+  c18 bits b11,b15 evidence 35147-3472 born 98
+  c19 bits b15,a1 evidence 35240-3120 born 102

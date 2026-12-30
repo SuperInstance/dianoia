@@ -1,0 +1,39 @@
+[package]
+name = "dianoia-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Host binaries for the dianoia mind: run one session, write JSONL datasets of a developing mind, report the census of what a mind file understands, and measure the learning curve and the decision budget."
+readme = "README.md"
+keywords = ["agent", "cli", "dataset"]
+categories = ["command-line-utilities"]
+
+[lib]
+name = "dianoia_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dianoia-session"
+path = "src/bin/dianoia-session.rs"
+
+[[bin]]
+name = "dianoia-dataset"
+path = "src/bin/dianoia-dataset.rs"
+
+[[bin]]
+name = "dianoia-census"
+path = "src/bin/dianoia-census.rs"
+
+[[bin]]
+name = "dianoia-bench"
+path = "src/bin/dianoia-bench.rs"
+
+[dependencies]
+dianoia-core = { path = "../dianoia-core", version = "0.1.0" }
+dianoia-worlds = { path = "../dianoia-worlds", version = "0.1.0" }
+
+[lints]
+workspace = true

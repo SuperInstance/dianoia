@@ -1,0 +1,5 @@
+/target
+**/*.rs.bk
+*.dmnd
+dataset.jsonl
+logs/thor-*.log

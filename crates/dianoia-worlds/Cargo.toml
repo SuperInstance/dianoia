@@ -1,0 +1,28 @@
+[package]
+name = "dianoia-worlds"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Example worlds for the domain-blind dianoia mind: a sparse grid, a dense bandit, an order-2 Markov sequence that needs conjunction concepts, self-play tic-tac-toe, and real chess via chess-core."
+readme = "README.md"
+keywords = ["agent", "world", "chess", "reinforcement-learning"]
+categories = ["algorithms", "game-play"]
+
+[lib]
+name = "dianoia_worlds"
+path = "src/lib.rs"
+
+[features]
+default = ["chess"]
+chess = ["dep:chess-core"]
+
+[dependencies]
+dianoia-core = { path = "../dianoia-core", version = "0.1.0" }
+plato-room-core = "0.1"
+chess-core = { version = "0.1", optional = true }
+
+[lints]
+workspace = true

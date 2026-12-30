@@ -1,0 +1,77 @@
+=== grid ===
+world grid
+mode exact
+train 120 eval-every 20 evals 16
+baseline-reward -7.50
+after    20 sessions reward 12.56 concepts 24
+after    40 sessions reward 24.94 concepts 64
+after    60 sessions reward 18.88 concepts 110
+after    80 sessions reward 22.12 concepts 162
+after   100 sessions reward 12.19 concepts 207
+after   120 sessions reward 9.38 concepts 257
+final-identity c721989dcfc2e8c2c8bc5364e15a186a85be71e406981554d75dd3811b79dce2
+final-concepts 257
+final-steps 659
+timing-steps 6 micros 367 per-step-micros 61.17 decisions-per-second 16349
+timing-termination world-done timing-reward 38
+=== bandit ===
+world bandit
+mode exact
+train 120 eval-every 20 evals 16
+baseline-reward -17.62
+after    20 sessions reward 32.50 concepts 263
+after    40 sessions reward 30.00 concepts 512
+after    60 sessions reward 31.62 concepts 512
+after    80 sessions reward 34.62 concepts 512
+after   100 sessions reward 28.62 concepts 512
+after   120 sessions reward 33.62 concepts 512
+final-identity be707512c0b8fd6466e670d84b705ac9e4ca373fc3fc8f7595b2d17ba7f2239d
+final-concepts 512
+final-steps 7680
+timing-steps 64 micros 2214 per-step-micros 34.59 decisions-per-second 28907
+timing-termination world-done timing-reward 26
+=== sequence ===
+world sequence
+mode exact
+train 120 eval-every 20 evals 16
+baseline-reward -96.38
+after    20 sessions reward -38.88 concepts 387
+after    40 sessions reward -36.88 concepts 512
+after    60 sessions reward -32.62 concepts 512
+after    80 sessions reward -31.00 concepts 512
+after   100 sessions reward -25.25 concepts 512
+after   120 sessions reward -14.38 concepts 512
+final-identity ff4fbd766c0ad950d9bf843534bd021a4b81aa2ae875f430d2e2f9a108e60148
+final-concepts 512
+final-steps 15360
+timing-steps 128 micros 2993 per-step-micros 23.38 decisions-per-second 42766
+timing-termination world-done timing-reward -40
+=== ttt ===
+world ttt
+mode exact
+train 120 eval-every 20 evals 16
+baseline-reward 32.00
+baseline-decisive-rate 1.00
+after    20 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after    40 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after    60 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after    80 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after   100 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after   120 sessions reward 0.00 decisive-rate 0.00 concepts 0
+final-identity 82629248f9a78ea5a050ff71c949adca88ee2c619d5796e844a3887ee59d76ed
+final-concepts 0
+final-steps 1052
+timing-steps 9 micros 49 per-step-micros 5.44 decisions-per-second 183673
+timing-termination world-done timing-reward 0
+world chess
+mode exact
+train 20 eval-every 10 evals 5
+baseline-reward 0.00
+baseline-decisive-rate 0.00
+after    10 sessions reward 0.00 decisive-rate 0.00 concepts 0
+after    20 sessions reward 0.00 decisive-rate 0.00 concepts 0
+final-identity 41c41a22a37385792fa9d63adee980562cbebd8e5a1f0d72c059c53a755989ac
+final-concepts 0
+final-steps 4000
+timing-steps 200 micros 1474 per-step-micros 7.37 decisions-per-second 135685
+timing-termination world-done timing-reward 0

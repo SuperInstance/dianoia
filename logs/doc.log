@@ -1,0 +1,8 @@
+    Checking dianoia-core v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-core)
+ Documenting dianoia-core v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-core)
+    Checking dianoia-worlds v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-worlds)
+    Checking dianoia-host v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-host)
+ Documenting dianoia-host v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-host)
+ Documenting dianoia-worlds v0.1.0 (/home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/crates/dianoia-worlds)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.46s
+   Generated /home/z/projects/draft-c74c0ef1-8958-4526-838a-a9525c5d3ef7/dianoia/target/doc/dianoia_core/index.html and 6 other files
