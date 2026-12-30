@@ -4,6 +4,23 @@ All notable changes to this crate are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-30
+
+### Added
+
+- `dianoia`: the plug-and-play crate. `dianoia demo` scores a blank mind,
+  trains it, and scores the same episodes again. The same crate carries
+  the tutorial, the component guide, and the agent command contract.
+- Examples: the bandit proof, one live step, and a world written outside
+  the example set.
+
+### Fixed
+
+- A conjunction is admitted once. A second copy used to spend concept
+  budget and count the same evidence again in the score. On the bandit
+  demo the trained mind now holds 19 concepts, where the same run
+  previously held 263.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

@@ -152,7 +152,26 @@ because that host needs to remember failures.
 The pinned biased-world digest moved to `5a0698bd...` when the mind file
 became version 2. The identity now covers the admission flag.
 
-## 9. Open items
+## 9. Thor, 0.2.0 demo
+
+`dianoia demo` on host `thor`, release build, seed 1, eight frozen evals.
+Reward figures are integer sums over those eight episodes.
+
+| world | sessions | blank sum | trained sum | concepts |
+|-------|----------|-----------|-------------|----------|
+| bandit | 20 | -142 | 230 | 19 |
+| grid | 30 | -55 | 254 | 34 |
+| sequence | 30 | -768 | -238 | 163 |
+| ttt | 40 | 256 (8 decisive) | 0 (0 decisive) | 0 |
+| chess | 8 | 0 (0 decisive) | 0 (0 decisive) | 0 |
+
+The own-world example scored 0 before training and 256 after 40 episodes.
+
+Refusing a duplicate conjunction changed the bandit concept count from 263
+to 19 on this demo. The pinned biased-world digest stayed
+`5a0698bd...`.
+
+## 10. Open items
 
 - Deeper conjunction vocabularies (triples, exceptions) and per-world
   concept budgets.

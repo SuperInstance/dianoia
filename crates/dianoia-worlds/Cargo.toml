@@ -20,7 +20,7 @@ default = ["chess"]
 chess = ["dep:chess-core"]
 
 [dependencies]
-dianoia-core = { path = "../dianoia-core", version = "0.1.0" }
+dianoia-core = { path = "../dianoia-core", version = "0.2.0" }
 plato-room-core = "0.1"
 chess-core = { version = "0.1", optional = true }
 

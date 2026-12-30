@@ -498,6 +498,16 @@ pub fn candidate_llr(facet: &Facet, cand: &Candidate) -> i64 {
 /// slot is freed — admitted or rejected, this conjunction has been judged.
 fn admit_candidate(facet: &mut Facet, slot: usize) {
     let cand = facet.cands[slot];
+    // The same conjunction must not occupy two rows. A second copy would
+    // spend the budget and count the same evidence again in every score.
+    if facet
+        .concepts
+        .iter()
+        .any(|c| c.mask == cand.mask && c.pattern == cand.pattern)
+    {
+        facet.cands[slot] = Candidate::empty();
+        return;
+    }
     let born = facet.steps;
     let concept = Concept {
         mask: cand.mask,
@@ -609,6 +619,26 @@ mod tests {
         // decisive.
         assert_eq!(f2.concepts.len(), 3);
         assert!(f2.concepts.iter().all(|c| c.pos == 24 * 64));
+    }
+
+    #[test]
+    fn the_same_conjunction_is_admitted_once() {
+        let mut f = facet();
+        let mut slots = Vec::new();
+        for _ in 0..MindConfigRef::DEFAULT.min_support {
+            slots = count_candidates(&mut f, &[4, 9, 448], true, 64);
+        }
+        for slot in slots.iter().copied() {
+            admit_pass(&mut f, slot, &cfg());
+        }
+        assert_eq!(f.concepts.len(), 3);
+        for _ in 0..MindConfigRef::DEFAULT.min_support {
+            slots = count_candidates(&mut f, &[4, 9, 448], true, 64);
+        }
+        for slot in slots.iter().copied() {
+            admit_candidate(&mut f, slot);
+        }
+        assert_eq!(f.concepts.len(), 3);
     }
 
     #[test]
@@ -771,9 +801,13 @@ mod tests {
             born: 0,
             seen: 0,
         });
+        let mut next_mask = Obs::ZERO;
+        next_mask.set(9);
+        let mut next_pattern = Obs::ZERO;
+        next_pattern.set(9);
         f.cands[0] = Candidate {
-            mask,
-            pattern,
+            mask: next_mask,
+            pattern: next_pattern,
             seen: 24,
             pos: 20,
             neg: 4,

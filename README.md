@@ -83,12 +83,29 @@ has never seen.
 
 ## Quickstart
 
+The plug-and-play crate is `dianoia`. It installs one command and runs the
+before-and-after measurement:
+
 ```sh
-cargo test                 # 119 tests, debug
-cargo test --release       # 119 tests, release (pinned digests match)
+cargo install dianoia
+dianoia demo --save mind.dmnd
+dianoia census --mind mind.dmnd
+```
+
+On this Thor the bandit demo scored `-142` before training and `230`
+after. The walkthrough is `crates/dianoia/docs/tutorial.md`. The command
+contract for programs is `crates/dianoia/docs/agents.md`. The split crates
+are documented in `crates/dianoia/docs/components.md`.
+
+From a checkout:
+
+```sh
+cargo test
+cargo test --release
 cargo clippy --all-targets -- -D warnings
 cargo fmt --all --check
 bash scripts/validate.sh   # all gates, output in logs/
+cargo run --release -p dianoia -- demo
 ```
 
 ## The four binaries
@@ -168,9 +185,10 @@ straight sessions, bit-for-bit).
 
 | crate | role |
 |-------|------|
+| `dianoia` | plug-and-play library and the `dianoia` command: demo, session, census, live steps |
 | `dianoia-core` | the mind: bits, evidence, concepts, policy, reason, commitments, session, mind files. `no_std` + `alloc`, one dependency (`plato-room-core`), `#![forbid(unsafe_code)]` |
 | `dianoia-worlds` | five example worlds behind the `World` trait, including chess via `chess-core` (default feature) |
-| `dianoia-host` | the four binaries; argument parsing, printing, mind-file I/O |
+| `dianoia-host` | the separate binaries, including `dianoia-live`; argument parsing, printing, mind-file I/O |
 
 The `World` trait is the whole interface between the mind and any domain:
 

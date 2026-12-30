@@ -1,6 +1,19 @@
 # dianoia-core
 
-The domain-blind mind core: observation bits, evidence counters, discovered concepts, deterministic grid-argmax policy, closed reason grammar, room-compatible commitments, one evolving identity. no_std + alloc.
+The domain-blind mind: observation bits, evidence counters, discovered
+concepts, a deterministic grid-argmax policy, a closed reason grammar,
+room-compatible commitments, and one evolving identity.
 
-See the workspace `README.md` for the architecture and `RESULTS.md` for
-the measured evidence.
+This crate is `no_std` + `alloc`. It has no worlds and no files. Depend on
+it when the mind is the only piece you need.
+
+```toml
+[dependencies]
+dianoia-core = "0.2.0"
+```
+
+Implement `dianoia_core::World`, then call `run_session`. For one decision
+now and one outcome later, use `dianoia_core::live`.
+
+The all-in-one crate `dianoia` wraps this mind with the example worlds and
+a demo command. The longer guide is `docs/components.md` in that crate.

@@ -1,6 +1,20 @@
 # dianoia-worlds
 
-Example worlds for the dianoia mind: a shaped sparse grid, a dense bandit, an order-2 Markov sequence that needs concepts, self-play tic-tac-toe, and real chess via chess-core.
+Example worlds for the dianoia mind: a sparse grid, a dense bandit, an
+order-2 Markov sequence, self-play tic-tac-toe, and chess via `chess-core`.
 
-See the workspace `README.md` for the architecture and `RESULTS.md` for
-the measured evidence.
+```toml
+[dependencies]
+dianoia-core = "0.2.0"
+dianoia-worlds = "0.2.0"
+```
+
+Chess is the default feature. Disable default features to leave
+`chess-core` out.
+
+Call `begin_episode` before each session. The episode changes the layout
+or the stream. The world id stays put, so the episodes count into one
+facet.
+
+For the demo command, depend on `dianoia` instead. For the mind alone,
+depend on `dianoia-core`.

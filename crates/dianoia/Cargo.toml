@@ -1,0 +1,42 @@
+[package]
+name = "dianoia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Plug-and-play dianoia: one library and one command that show a deterministic mind developing understanding, with the component crates underneath for tighter builds."
+readme = "README.md"
+keywords = ["agent", "learning", "deterministic", "reasoning"]
+categories = ["algorithms", "command-line-utilities"]
+include = [
+    "src/**",
+    "examples/**",
+    "tests/**",
+    "docs/**",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+]
+
+[lib]
+name = "dianoia"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dianoia"
+path = "src/bin/dianoia.rs"
+
+[features]
+default = ["chess"]
+chess = ["dianoia-worlds/chess"]
+
+[dependencies]
+dianoia-core = { path = "../dianoia-core", version = "0.2.0" }
+dianoia-worlds = { path = "../dianoia-worlds", version = "0.2.0" }
+dianoia-host = { path = "../dianoia-host", version = "0.2.0" }
+plato-room-core = "0.1"
+
+[lints]
+workspace = true

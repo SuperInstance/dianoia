@@ -1,6 +1,21 @@
 # dianoia-host
 
-Host binaries for the dianoia mind: session runner, JSONL dataset writer, mind census reporter, and learning-curve bench.
+Host tools for the dianoia mind.
 
-See the workspace `README.md` for the architecture and `RESULTS.md` for
-the measured evidence.
+```sh
+cargo install dianoia-host
+dianoia-session --world grid --seed 1
+dianoia-dataset --world sequence --sessions 40 --out dataset.jsonl
+dianoia-census --mind mind.dmnd
+dianoia-bench --world bandit --train 20 --eval-every 20 --evals 8
+dianoia-live decide --world tutorial --bits 3,6 --actions 4 --mind mind.dmnd
+dianoia-live learn --world tutorial --bits 3,6 --action 0 --actions 4 --reward 8 --mind mind.dmnd
+```
+
+`dianoia-session` prints the full transcript. `dianoia-dataset` writes one
+JSONL row per step. `dianoia-bench` prints the learning curve and a timing.
+`dianoia-live` decides now and counts the outcome later.
+
+The single command `dianoia`, from the `dianoia` crate, is the shorter
+proof: it trains a blank mind and prints the score before and after.
+Use this crate when you want the separate tools.
