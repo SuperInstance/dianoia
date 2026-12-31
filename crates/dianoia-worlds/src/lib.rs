@@ -7,7 +7,7 @@
 //!
 //! | world | shape | reward structure | demonstrates |
 //! |-------|-------|------------------|--------------|
-//! | [`GridWorld`] | 6×5 grid, 4 moves, goal and traps | terminal ±48/−24 | sparse credit through eligibility |
+//! | [`GridWorld`] | 4×4 grid, 4 moves, goal and one trap | +33 / −15, plus per-step Manhattan +1 / −1 | transfer across unseen trap layouts |
 //! | [`Bandit`] | 8 arms, 64 pulls | dense ±1 per pull | tier-1 action-bit learning |
 //! | [`Sequence`] | order-2 Markov chain over 8 symbols | dense ±1 per guess | discovered conjunction concepts |
 //! | [`TicTacToe`] | self-play 3×3 | terminal ±32 | one mind, both sides, zero-sum credit |

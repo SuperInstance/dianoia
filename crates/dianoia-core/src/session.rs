@@ -446,4 +446,43 @@ mod tests {
         let d = transcript_digest(&[]);
         assert_eq!(d.to_hex().len(), 64);
     }
+
+    /// A two-action world that keeps the default `action_tag`.
+    struct DefaultTag;
+
+    impl World for DefaultTag {
+        fn id(&self) -> plato_room_core::Digest {
+            world_id("default-tag", 1, &[])
+        }
+        fn name(&self) -> &str {
+            "default-tag"
+        }
+        fn observe(&self, out: &mut Obs) {
+            out.set(0);
+        }
+        fn action_count(&self) -> u16 {
+            2
+        }
+        fn act(&mut self, action: u16) -> Step {
+            Step::reward(if action == 0 { 1 } else { -1 })
+        }
+        fn max_steps(&self) -> u32 {
+            8
+        }
+    }
+
+    #[test]
+    fn a_world_keeping_the_default_can_count_action_0() {
+        let world = DefaultTag;
+        assert_eq!(world.action_tag(0), 1);
+        assert_ne!(world.action_tag(0), 0);
+        let mut mind = Mind::blank(1);
+        let mut world = DefaultTag;
+        let _ = run_session(&mut world, &mut mind, &cfg(true));
+        let facet = mind.facet_of(&world_id("default-tag", 1, &[])).unwrap();
+        // Default tag 1 writes action bit 448. A counted action 0 moves it.
+        let counted = facet.bit_pos[crate::bits::ACTION_BASE]
+            + facet.bit_neg[crate::bits::ACTION_BASE];
+        assert!(counted > 0, "action 0 left bit 448 uncounted");
+    }
 }

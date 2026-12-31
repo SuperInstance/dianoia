@@ -36,9 +36,11 @@ conjunction was admitted at step 28, and since then it has been present
 on outcomes counted 62912 positive and 17664 negative. Nothing in that
 line was written by hand.
 
-The bandit demo admitted 19 concepts. Before duplicate conjunctions were
+The bandit demo admitted 30 concepts. Before duplicate conjunctions were
 refused, the same run admitted 263 rows, many of them copies. A copy spent
-budget and counted the same evidence again in the score.
+budget and counted the same evidence again in the score. After order-2
+triples were proposed, the same bandit demo held 30 concepts and still
+scored 230.
 
 ## 3. Try the other worlds
 
@@ -55,13 +57,22 @@ Measured on this Thor:
 |-------|----------|-----------|-------------|--------------|
 | bandit | 20 | -142 | 230 | the lucky arms |
 | grid | 30 | -55 | 254 | unseen trap layouts |
-| sequence | 30 | -768 | -238 | still below the best score, and higher than blank |
+| sequence | 30 | -768 | -104 | still below the main-successor sum of 348, and higher than blank |
 | ttt | 40 | 256, 8 decisive | 0, 0 decisive | self-play moved to draws |
-| chess | 8 | 0, 0 decisive | 0, 0 decisive | identity moved, score did not |
+| chess | 8 | 0, 0 decisive | 0, 0 decisive | identity moved, outcomes 0-0, concepts 0 |
 
 Grid evaluation uses layouts the mind did not train on. The grid facet is
 keyed by the shared observation bits, so a layout change is still the same
-world.
+world. The grid itself is a 4×4 floor with one trap. A non-terminal step
+pays +1 when the move reduces Manhattan distance to the goal, and −1
+otherwise. The goal pays +33, the trap pays −15, and the episode ends
+after 24 steps.
+
+The chess demo prints `outcomes` and `concepts` beside the identity. After
+eight sessions the identity moved because the step count moved. Outcomes
+stayed `0-0` and concepts stayed 0. A moved identity is not chess skill
+when outcomes stay 0-0. The chess world is a playable stepper. It is not
+a strong player.
 
 ## 4. Keep one episode
 
@@ -72,7 +83,8 @@ dianoia session --world bandit --seed 1 --mind mind.dmnd --frozen
 
 The first command lets the mind learn and writes the file. The second
 loads that file and plays without learning. A frozen session leaves the
-identity where it was.
+identity where it was. Each session also prints one reason and one
+commitment per step, the same lines `dianoia-session` prints.
 
 ## 5. Learn one step at a time
 
@@ -84,11 +96,19 @@ dianoia live decide --world tutorial --bits 3,6 --actions 4 --mind live.dmnd
 dianoia live learn --world tutorial --bits 3,6 --action 1 --actions 4 --reward 8 --mind live.dmnd
 ```
 
+When the reward arrives only at the end of an episode, pass `--terminal`
+on that last `learn`. The host keeps an eligibility sidecar beside the
+mind file so the terminal reward can credit the earlier decisions.
+
 `decide` prints the action index. Pass that index to `learn` as `--action`.
-The live mind admits conjunctions that predict failure as well as success.
-The closed-world demo keeps the default, which admits a conjunction only
-when it predicts success. On this Thor the failure setting helped the
-sequence world and hurt the grid world.
+The live command stores tag `index + 1`, because tag 0 writes no action
+bits. After 24 positive learns of action 0 on the same bits, a later
+`decide` can prefer action 0.
+
+Negative-concept admission stays off unless `--admit-negative` is present.
+A mind trained with the flag off keeps it off after a live learn. On this
+Thor the failure setting helped the sequence world and hurt the grid
+world.
 
 ## 6. Write your own world
 

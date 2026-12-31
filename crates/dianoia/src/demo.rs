@@ -77,6 +77,10 @@ pub struct DemoReport {
     pub steps: u64,
     /// Concepts the trained mind has admitted.
     pub concepts: usize,
+    /// Positive outcomes counted on the trained facet.
+    pub outcomes_pos: u32,
+    /// Negative outcomes counted on the trained facet.
+    pub outcomes_neg: u32,
     /// Games that ended decisively, for zero-sum worlds. `None` otherwise.
     pub baseline_decisive: Option<u32>,
     /// Decisive games after training, for zero-sum worlds.
@@ -108,6 +112,7 @@ impl DemoReport {
             format!("trained-reward-sum {}", self.trained_reward_sum),
             format!("identity-before {}", self.identity_before),
             format!("identity-after {}", self.identity_after),
+            format!("outcomes {}-{}", self.outcomes_pos, self.outcomes_neg),
             format!("steps {}", self.steps),
             format!("concepts {}", self.concepts),
             format!("improved {}", if self.improved() { "yes" } else { "no" }),
@@ -153,6 +158,13 @@ pub fn run_demo(cfg: &DemoConfig) -> Result<DemoReport, String> {
     let (trained_reward_sum, trained_decisive) =
         evaluate(&cfg.world, cfg.seed, &mind, cfg.evals, zero_sum);
 
+    let (outcomes_pos, outcomes_neg) = world_by_name(&cfg.world, cfg.seed)
+        .and_then(|world| {
+            mind.facet_of(&world.id())
+                .map(|facet| (facet.pos_total, facet.neg_total))
+        })
+        .unwrap_or((0, 0));
+
     Ok(DemoReport {
         world: cfg.world.clone(),
         seed: cfg.seed,
@@ -164,6 +176,8 @@ pub fn run_demo(cfg: &DemoConfig) -> Result<DemoReport, String> {
         identity_after: mind.identity_hex(),
         steps: mind.step_count(),
         concepts: mind.concept_count(),
+        outcomes_pos,
+        outcomes_neg,
         baseline_decisive,
         trained_decisive,
         mind,

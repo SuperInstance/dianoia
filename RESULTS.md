@@ -22,7 +22,7 @@ Evidence labels:
 | policy head | `dianoia-core/src/policy.rs` | grid-of-16 argmax, SplitMix64 tie-break; exact and ternary heads |
 | reason layer | `dianoia-core/src/reason.rs` | closed grammar over discovered concepts, bit addresses, evidence; parser for round-trips |
 | session runner | `dianoia-core/src/session.rs` | episode loop: decide → speak → commit → act → learn; eligibility trace; zero-sum credit |
-| mind files & identity | `dianoia-core/src/mind.rs` | canonical `DMND` encoding, SHA-256 identity digest over all counters and concepts |
+| mind files & identity | `dianoia-core/src/mind.rs` | identity digest over admitted counters and concepts; version-3 files also store the candidate cache |
 | worlds | `dianoia-worlds/src/*` | grid, bandit, sequence, ttt (self-play), chess (via `chess-core`) |
 | binaries | `dianoia-host/src/bin/*` | `dianoia-session`, `dianoia-dataset`, `dianoia-census`, `dianoia-bench` |
 
@@ -30,7 +30,7 @@ Evidence labels:
 
 | gate | result | evidence |
 |------|--------|----------|
-| `cargo test` | 117 passed, 0 failed | **[LOG]** `logs/test-debug.log` |
+| `cargo test` | 140 passed, 0 failed | **[TEST]** workspace after the order-2 triple proposal |
 | `cargo test --release` | 117 passed, 0 failed (pinned digests identical) | **[LOG]** `logs/test-release.log` |
 | `cargo clippy --all-targets -- -D warnings` | clean | **[LOG]** `logs/clippy.log` |
 | `cargo fmt --all --check` | clean | **[LOG]** `logs/fmt-check.log` |
@@ -99,9 +99,15 @@ name "when the goal is East, take East".
 - The identity of the mind after 40 episodes of the biased world is pinned
   by a test, debug and release: `134c23b2...` **[TEST]**
   `protocol::the_pinned_digest_is_stable`.
-- A mind file is a mind, not a checkpoint: 20 + 20 episodes with a
-  save/load in between equals 40 episodes straight through, identity
-  bit-identical **[TEST]** `protocol::a_mind_file_continues_its_growth_exactly`.
+- A mind file restores admitted evidence. The biased-world test 20 + 20
+  episodes with a save/load in between equals 40 episodes straight
+  through, identity bit-identical **[TEST]**
+  `protocol::a_mind_file_continues_its_growth_exactly`. That biased world
+  held 0 candidate slots at the save. Version-3 files also restore the
+  candidate cache. A sequence run with a save after every session matches
+  the uninterrupted identity, concept count, and frozen sum **[TEST]**
+  `continuity::a_sequence_save_every_session_matches_uninterrupted_growth`.
+  Version-2 files still load and start with an empty cache.
 - Frozen sessions move no counter **[TEST]**
   `protocol::a_frozen_session_moves_no_counters`.
 - Every session reason round-trips through the grammar parser, and every
@@ -146,8 +152,8 @@ recent-eligibility change, with negative concepts still off:
 
 Turning negative-concept admission on for every world moved sequence from
 −23.50 to −15.00 at 60 sessions and moved grid from +31.50 to +18.88. The
-default stays off. The live learner used by a running host turns it on,
-because that host needs to remember failures.
+default stays off. The live command leaves that setting as the mind
+file already has it, unless the caller passes `--admit-negative`.
 
 The pinned biased-world digest moved to `5a0698bd...` when the mind file
 became version 2. The identity now covers the admission flag.
@@ -165,16 +171,58 @@ Reward figures are integer sums over those eight episodes.
 | ttt | 40 | 256 (8 decisive) | 0 (0 decisive) | 0 |
 | chess | 8 | 0 (0 decisive) | 0 (0 decisive) | 0 |
 
+The chess demo also prints `outcomes 0-0`. A moved identity with those
+outcomes is not chess skill.
+
 The own-world example scored 0 before training and 256 after 40 episodes.
 
 Refusing a duplicate conjunction changed the bandit concept count from 263
 to 19 on this demo. The pinned biased-world digest stayed
 `5a0698bd...`.
 
-## 10. Open items
+## 10. Thor, candidate cache and live delayed credit
 
-- Deeper conjunction vocabularies (triples, exceptions) and per-world
-  concept budgets.
+A version-3 mind file stores the candidate cache. The identity digest
+still covers admitted evidence only. After 15 sequence sessions the
+facet still held in-flight candidates; reload restored those slots.
+Thirty sequence sessions with a save after every session matched the
+uninterrupted identity, concept count, and frozen sum.
+
+A sparse live grid loop paid 0 on non-terminal steps and credited the
+terminal `+33` / `-15` through `learn --terminal`. After 30 sessions the
+closed-world frozen sum on the same eight evals as the demo was `-184`.
+The blank closed grid sum is `-55`. Terminal credit moved the live facet
+(`pos` and `neg` totals were nonzero, and the closed eval read that
+facet), and the frozen sum did not beat the blank mind. A dense live
+bandit loop still preferred the lucky arms.
+
+Closed demo scores stayed bandit `230`, grid `254`, and sequence `-238`
+while the mind still proposed pairs only.
+
+## 11. Thor, order-2 sequence triples
+
+After the current pairs, the growth engine also proposes each pair of
+salient world bits crossed with each kept action-tag bit. Pair admission,
+`min_support` 24, and negative admission stayed as they were. Mind files
+stayed version 3.
+
+`dianoia demo` on host `thor`, release build, seed 1, eight frozen evals:
+
+| world | sessions | blank sum | trained sum | concepts |
+|-------|----------|-----------|-------------|----------|
+| bandit | 20 | -142 | 230 | 30 |
+| grid | 30 | -55 | 254 | 46 |
+| sequence | 30 | -768 | -104 | 311 |
+
+The sequence census held 183 pairs and 128 triples. Twenty-seven of those
+triples were two context bits and one action bit, including `b4,b15,a0`.
+A sequence save after every session matched uninterrupted growth: frozen
+sum `-104`, 311 concepts. The sequence mind is still below the
+main-successor sum of `348`.
+
+## 12. Open items
+
+- Exception concepts and per-world concept budgets.
 - A `Prior`-style world model behind the concepts (the direction the
   `csfl-sync` recipe layer pointed at).
 - Mule-style concept transfer between worlds with shared bit semantics.

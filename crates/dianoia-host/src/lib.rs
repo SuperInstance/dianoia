@@ -91,9 +91,77 @@ pub fn load_mind(path: Option<&str>, seed: u64) -> std::io::Result<Mind> {
     }
 }
 
-/// Save a mind to a file (its canonical bytes).
+/// Save a mind to a file (version-3 bytes, including the candidate cache).
 pub fn save_mind(mind: &Mind, path: &str) -> std::io::Result<()> {
     std::fs::write(path, mind.encode())
+}
+
+/// Facet key for a live world name.
+///
+/// When `name` is a closed world this host can open, the key is that
+/// world's own id, so a later closed eval reads the facet the live loop
+/// trained. Any other name keeps [`dianoia_core::live::live_world_id`].
+pub fn live_facet_id(name: &str, seed: u64) -> dianoia_core::Digest {
+    match world_by_name(name, seed) {
+        Some(world) => world.id(),
+        None => dianoia_core::live::live_world_id(name),
+    }
+}
+
+/// Sidecar path for a live eligibility trace stored beside a mind file.
+pub fn live_trace_path(mind_path: &str) -> std::string::String {
+    format!("{mind_path}.live")
+}
+
+/// Load live eligibility traces from a sidecar, or start empty.
+pub fn load_live_traces(mind_path: Option<&str>) -> dianoia_core::live::LiveTraces {
+    let Some(path) = mind_path else {
+        return dianoia_core::live::LiveTraces::new();
+    };
+    let sidecar = live_trace_path(path);
+    match std::fs::read(&sidecar) {
+        Ok(bytes) => dianoia_core::live::LiveTraces::decode(&bytes)
+            .unwrap_or_else(|_| dianoia_core::live::LiveTraces::new()),
+        Err(_) => dianoia_core::live::LiveTraces::new(),
+    }
+}
+
+/// Save live eligibility traces beside a mind file.
+pub fn save_live_traces(
+    traces: &dianoia_core::live::LiveTraces,
+    mind_path: &str,
+) -> std::io::Result<()> {
+    std::fs::write(live_trace_path(mind_path), traces.encode())
+}
+
+/// Tag used by the live CLI for action index `index`.
+///
+/// Tag 0 writes no action bits, so the live command uses `index + 1`.
+/// `decide` and `learn` must use the same mapping.
+pub fn live_cli_tag(index: u32) -> u32 {
+    index.saturating_add(1)
+}
+
+/// Turn negative-concept admission on when the live caller asked for it.
+///
+/// The mind keeps its current setting when the flag is absent.
+pub fn apply_admit_negative(mind: &mut Mind, args: &Args) {
+    if args.has("admit-negative") {
+        mind.config.admit_negative = true;
+    }
+}
+
+/// Print one session step: tag, score, reason, commitment, and reward.
+pub fn print_session_step(r: &dianoia_core::session::StepRecord) {
+    println!(
+        "p{:3} tag {:6} score {:7} reason \"{}\" commitment {} reward {}",
+        r.step,
+        format!("{:#06x}", r.tag),
+        r.score,
+        r.reason,
+        r.commitment.to_hex(),
+        r.reward
+    );
 }
 
 /// Print one session: identity before, every step, then the report.
@@ -101,15 +169,7 @@ pub fn print_session(report: &SessionReport) {
     println!("identity-before {}", report.identity_before.to_hex());
     println!("mode {}", report.mode.name());
     for r in &report.records {
-        println!(
-            "p{:3} tag {:6} score {:7} reason \"{}\" commitment {} reward {}",
-            r.step,
-            format!("{:#06x}", r.tag),
-            r.score,
-            r.reason,
-            r.commitment.to_hex(),
-            r.reward
-        );
+        print_session_step(r);
     }
     println!(
         "termination {} steps {} reward {} concepts {}->{}",
@@ -125,7 +185,7 @@ pub fn print_session(report: &SessionReport) {
 
 #[cfg(test)]
 mod tests {
-    use super::{load_mind, world_by_name, Args, WORLD_NAMES};
+    use super::{live_cli_tag, load_mind, world_by_name, Args, WORLD_NAMES};
 
     #[test]
     fn flags_are_parsed() {
@@ -147,6 +207,29 @@ mod tests {
             assert_eq!(w.name(), name);
         }
         assert!(world_by_name("nope", 3).is_none());
+    }
+
+    #[test]
+    fn live_cli_tags_start_at_one() {
+        assert_eq!(live_cli_tag(0), 1);
+        assert_eq!(live_cli_tag(1), 2);
+        assert_ne!(live_cli_tag(0), 0);
+    }
+
+    #[test]
+    fn a_closed_world_live_key_matches_the_eval_key() {
+        let grid = world_by_name("grid", 1).unwrap();
+        assert_eq!(super::live_facet_id("grid", 1), grid.id());
+        assert_ne!(
+            super::live_facet_id("grid", 1),
+            dianoia_core::live::live_world_id("grid")
+        );
+        let bandit = world_by_name("bandit", 1).unwrap();
+        assert_eq!(super::live_facet_id("bandit", 1), bandit.id());
+        assert_eq!(
+            super::live_facet_id("thor-harness", 1),
+            dianoia_core::live::live_world_id("thor-harness")
+        );
     }
 
     #[test]

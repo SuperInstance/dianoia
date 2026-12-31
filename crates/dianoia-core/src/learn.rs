@@ -17,8 +17,9 @@
 //!    has its own counters bumped the same way.
 //! 3. **Candidate evidence.** After the outcome, the mind proposes candidate
 //!    conjunctions — the up-to-three most salient world bits crossed with
-//!    up-to-eight set action bits, plus the salient bits paired with each
-//!    other — and counts their outcomes in a bounded cache.
+//!    up-to-eight set action bits, the salient bits paired with each other,
+//!    and each of those world-bit pairs crossed with each kept action bit —
+//!    and counts their outcomes in a bounded cache.
 //!
 //! # Admission
 //!
@@ -299,9 +300,10 @@ impl MindConfigRef {
 /// Candidates are the conjunctions of the up-to-three most salient world
 /// bits (by `|weight|`, ties: lower index) with the up-to-eight lowest
 /// action bits set in the chosen tag/count region, plus the three pairs of
-/// the salient bits themselves. Every candidate is counted in the cache at
-/// its hashed slot: same key accumulates, a different key restarts the
-/// slot, an empty slot is installed fresh.
+/// the salient bits themselves, plus each of those pairs crossed with each
+/// kept action bit. Every candidate is counted in the cache at its hashed
+/// slot: same key accumulates, a different key restarts the slot, an empty
+/// slot is installed fresh.
 ///
 /// Returns the touched slots, in counting order.
 /// The evidence weight of a step: `64` for a full-weight step (an
@@ -362,7 +364,18 @@ fn count_candidates(
         }
     }
 
-    let mut touched = Vec::with_capacity(pairs.len());
+    // Order-2 triples: each pair of salient world bits crossed with each
+    // kept action-tag bit. Pair admission stays as it is.
+    let mut triples: Vec<(usize, usize, usize)> = Vec::new();
+    for i in 0..salient.len() {
+        for j in (i + 1)..salient.len() {
+            for &a in action_bits.iter() {
+                triples.push((salient[i].1, salient[j].1, a));
+            }
+        }
+    }
+
+    let mut touched = Vec::with_capacity(pairs.len() + triples.len());
     for (x, y) in pairs {
         if x == y {
             continue;
@@ -373,6 +386,38 @@ fn count_candidates(
         let mut pattern = Obs::ZERO;
         pattern.set(x);
         pattern.set(y);
+        let slot = place_candidate(facet, &mask, &pattern);
+        let cand = &mut facet.cands[slot];
+        if cand.is_empty() || cand.mask != mask || cand.pattern != pattern {
+            *cand = Candidate {
+                mask,
+                pattern,
+                seen: 1,
+                pos: if positive { weight } else { 0 },
+                neg: if positive { 0 } else { weight },
+            };
+        } else {
+            Facet::bump(&mut cand.seen);
+            if positive {
+                Facet::add(&mut cand.pos, weight);
+            } else {
+                Facet::add(&mut cand.neg, weight);
+            }
+        }
+        touched.push(slot);
+    }
+    for (x, y, z) in triples {
+        if x == y || x == z || y == z {
+            continue;
+        }
+        let mut mask = Obs::ZERO;
+        mask.set(x);
+        mask.set(y);
+        mask.set(z);
+        let mut pattern = Obs::ZERO;
+        pattern.set(x);
+        pattern.set(y);
+        pattern.set(z);
         let slot = place_candidate(facet, &mask, &pattern);
         let cand = &mut facet.cands[slot];
         if cand.is_empty() || cand.mask != mask || cand.pattern != pattern {
@@ -605,8 +650,8 @@ mod tests {
             let touched = count_candidates(&mut f, &[4, 9, 448], true, 64);
             slots = touched;
         }
-        // (b4,b9), (b4,a0), (b9,a0) — three conjunctions, three slots.
-        assert_eq!(slots.len(), 3);
+        // (b4,b9), (b4,a0), (b9,a0), and the triple (b4,b9,a0).
+        assert_eq!(slots.len(), 4);
         // Force admission by a strong outcome imbalance.
         let mut f2 = facet();
         for _ in 0..MindConfigRef::DEFAULT.min_support {
@@ -617,8 +662,13 @@ mod tests {
         }
         // 24 positive observations, none negative, against a 0/0 base:
         // decisive.
-        assert_eq!(f2.concepts.len(), 3);
+        assert_eq!(f2.concepts.len(), 4);
         assert!(f2.concepts.iter().all(|c| c.pos == 24 * 64));
+        assert!(f2.concepts.iter().any(|c| {
+            let mut bits = Vec::new();
+            c.bits(&mut bits);
+            bits == [4, 9, 448]
+        }));
     }
 
     #[test]
@@ -631,14 +681,14 @@ mod tests {
         for slot in slots.iter().copied() {
             admit_pass(&mut f, slot, &cfg());
         }
-        assert_eq!(f.concepts.len(), 3);
+        assert_eq!(f.concepts.len(), 4);
         for _ in 0..MindConfigRef::DEFAULT.min_support {
             slots = count_candidates(&mut f, &[4, 9, 448], true, 64);
         }
         for slot in slots.iter().copied() {
             admit_candidate(&mut f, slot);
         }
-        assert_eq!(f.concepts.len(), 3);
+        assert_eq!(f.concepts.len(), 4);
     }
 
     #[test]

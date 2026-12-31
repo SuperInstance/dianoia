@@ -30,7 +30,7 @@ because the evidence moved. `dianoia demo --save mind.dmnd` keeps the mind.
 | command | what it shows |
 |---------|----------------|
 | `dianoia demo` | blank score, trained score, identity, concepts |
-| `dianoia demo --world grid` | sparse reward, and transfer to unseen trap layouts |
+| `dianoia demo --world grid` | a shaped 4×4 floor, and transfer to unseen trap layouts |
 | `dianoia demo --world sequence` | a world that needs conjunction concepts |
 | `dianoia demo --world ttt` | one mind playing both sides, games moving toward draws |
 | `dianoia session --world bandit` | one episode, then a mind file |
@@ -42,8 +42,11 @@ Every successful command prints `key value` lines. A failure prints one
 line on stderr and exits 2.
 
 Chess is included. Eight sessions move the identity and do not yet move
-the score: chess pays only at the end of a long game, and this mind does
-not search.
+the score. The demo prints `outcomes 0-0` and `concepts 0` beside that
+moved identity. A moved identity is not chess skill when the outcomes
+stay 0-0: chess pays only at the end of a long game, and this mind does
+not search. The current chess world is a playable stepper, not a strong
+player.
 
 ## Use it from a program
 

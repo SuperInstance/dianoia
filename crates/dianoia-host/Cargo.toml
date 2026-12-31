@@ -32,8 +32,8 @@ name = "dianoia-bench"
 path = "src/bin/dianoia-bench.rs"
 
 [dependencies]
-dianoia-core = { path = "../dianoia-core", version = "0.2.0" }
-dianoia-worlds = { path = "../dianoia-worlds", version = "0.2.0" }
+dianoia-core = { path = "../dianoia-core", version = "0.3.0" }
+dianoia-worlds = { path = "../dianoia-worlds", version = "0.3.0" }
 
 [lints]
 workspace = true

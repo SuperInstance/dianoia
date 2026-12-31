@@ -82,14 +82,15 @@ pub trait World {
     /// Number of legal actions right now. Zero means the episode is over.
     fn action_count(&self) -> u16;
 
-    /// A stable 32-bit tag for action `a` (the default is the action index).
+    /// A stable 32-bit tag for action `a` (the default is `index + 1`).
     ///
-    /// A stable tag is how the mind's action concepts stay meaningful across
-    /// positions: "move 0x0481" in chess is the same move wherever it is
-    /// legal, while the index of a move inside the legal list shifts with
-    /// every ply.
+    /// Tag 0 writes no action bits, so the default starts at 1 and action 0
+    /// remains countable. A stable tag is how the mind's action concepts stay
+    /// meaningful across positions: "move 0x0481" in chess is the same move
+    /// wherever it is legal, while the index of a move inside the legal list
+    /// shifts with every ply.
     fn action_tag(&self, action: u16) -> u32 {
-        u32::from(action)
+        u32::from(action) + 1
     }
 
     /// Apply action `a`, returning the step result.

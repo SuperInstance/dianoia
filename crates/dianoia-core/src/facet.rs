@@ -13,8 +13,9 @@
 //! 2. **A candidate cache.** A bounded, fixed-size table of conjunctions
 //!    currently under consideration. Each step the mind proposes candidate
 //!    conjunctions (salient world bits crossed with the chosen action's tag
-//!    bits); the cache counts their outcomes until they have enough support
-//!    to be judged.
+//!    bits, the salient bits paired with each other, and each of those pairs
+//!    crossed with a kept action bit); the cache counts their outcomes until
+//!    they have enough support to be judged.
 //! 3. **The concept table.** Admitted conjunctions: a candidate that reached
 //!    `min_support` observations with fixed-point mutual information above
 //!    `mi_threshold` becomes a [`Concept`] and joins the table (bounded,
@@ -46,7 +47,9 @@ pub const WEIGHT_MAX: i32 = 65535;
 pub const CAND_SLOTS: usize = 512;
 
 /// Candidate conjunctions per learn step (salience-selected, deterministic).
-pub const CANDIDATES_PER_STEP: usize = 27;
+///
+/// Up to 24 world-action pairs, 3 world-world pairs, and 24 order-2 triples.
+pub const CANDIDATES_PER_STEP: usize = 51;
 
 /// Evidence counters saturate at this value.
 const COUNT_CAP: u32 = u32::MAX / 4;
@@ -318,6 +321,12 @@ impl Facet {
     /// Count concepts in the table.
     pub fn concept_count(&self) -> usize {
         self.concepts.len()
+    }
+
+    /// Occupied candidate-cache slots. These are in-flight conjunctions,
+    /// not admitted beliefs.
+    pub fn candidate_count(&self) -> usize {
+        self.cands.iter().filter(|c| !c.is_empty()).count()
     }
 
     /// The strongest bit index by `|weight|` (ties: the lower index), or

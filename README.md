@@ -28,8 +28,10 @@ not its rules, not what any of its 448 observation bits mean. Then:
   weights, but earned, not hand-initialized.
 - **It discovers concepts.** After every step the mind proposes candidate
   conjunctions (salient world bits crossed with the chosen action's tag
-  bits), counts their outcomes in a bounded cache, and admits to the
-  concept table those that pass an integer mutual-information threshold.
+  bits, the salient bits paired with each other, and each of those pairs
+  crossed with a kept action bit), counts their outcomes in a bounded
+  cache, and admits to the concept table those that pass an integer
+  mutual-information threshold.
   Nobody tells it which conjunctions matter. The concept table is the
   mind's own feature vocabulary, grown from zero.
 - **It decides.** Every legal action is scored
@@ -68,7 +70,7 @@ grid knowledge *transfers across layouts*), chess by the game itself.
 
 | world | shape | reward structure | what it demonstrates |
 |-------|-------|------------------|---------------------|
-| `grid` | 6×5 floor, goal + traps, 4 moves | terminal +48/−24 | sparse credit through recency-weighted eligibility; transfer across unseen layouts |
+| `grid` | 4×4 floor, goal + one trap, 4 moves | +33 / −15, plus per-step Manhattan +1 / −1 | shaped steps, terminal credit, and transfer across unseen layouts |
 | `bandit` | 8 arms, 2 secretly lucky, 64 pulls | dense ±1 per pull | tier-1 (linear) learning alone |
 | `sequence` | order-2 Markov chain over 8 symbols | dense ±1 per guess | the concept tier is *necessary*: linear evidence cannot represent "after (a, b), guess m" |
 | `ttt` | self-play tic-tac-toe | terminal ±32, zero-sum | one mind, both sides, the game converging to its value |
@@ -159,7 +161,9 @@ dianoia-live decide --world thor-harness --bits 3,6 --actions 4 --mind mind.dmnd
 dianoia-live learn --world thor-harness --bits 3,6 --action 1 --actions 4 --reward 8 --save mind.dmnd
 ```
 
-The live mind admits concepts for reliable failure as well as reliable success. The closed worlds keep the default, which admits only positive evidence: on this Thor the negative setting helped the sequence world and hurt the grid.
+Live tags are `index + 1`, so action 0 is visible. Negative-concept admission stays at the mind file's setting unless `--admit-negative` is present. The closed worlds keep the default, which admits only positive evidence: on this Thor the negative setting helped the sequence world and hurt the grid.
+
+`decide` records the observation on a live eligibility sidecar beside the mind file. Immediate `learn` keeps the per-step count. `learn --terminal` then applies the same recency-weighted episode credit the session runner uses and clears the trace. The sidecar is host state, not part of the identity. When `--world` names a closed world this host can open, the live facet key is that world's own id, so a closed eval reads the facet the live loop trained.
 
 ### `dianoia-bench` — the learning curve
 
@@ -174,12 +178,14 @@ mind improving both sides drives the game toward its value.
 
 ## The mind file
 
-A mind is its canonical bytes (`magic "DMND"`, version, seed,
-configuration, every facet's counters and concepts) — the same bytes the
-identity digest covers. Save it, load it, keep training it: understanding
-is a path, and a mind file continues exactly where it left off (this is
-pinned by a test: 20 + 20 sessions with a save/load in between equals 40
-straight sessions, bit-for-bit).
+A mind file is `magic "DMND"`, version, seed, configuration, every
+facet's counters and concepts, and the candidate cache. The identity
+digest covers the admitted evidence: counters and concepts. The cache is
+scratch the mind is still counting. Save it, load it, keep training it:
+version-3 files restore the in-flight candidates, so a sequence run with
+a save after every session matches uninterrupted growth. Version-2 files
+still load; they restore admitted evidence and start with an empty cache.
+The identity of a loaded mind matches the identity that was saved.
 
 ## Architecture
 
@@ -232,8 +238,9 @@ market — and the same mind starts developing understanding of it.
 - The mind is a one-step scorer with discovered conjunctions: no lookahead,
   no search, no world-model rollout. Deep-credit domains (chess) learn very
   slowly; dense-signal domains (bandit, sequence, grid) learn in minutes.
-- Concept conjunctions are pairs of salient bits crossed with tag bits;
-  richer vocabularies (deep conjunctions, exceptions) are future work.
+- Concept conjunctions are pairs, plus order-2 triples of two salient
+  world bits and one action-tag bit. Exceptions and deeper conjunctions
+  remain future work.
 - The candidate cache is a fixed open-addressing table: hash collisions
   restart counting.
 - Terminal credit is recency-weighted (halving per step of age); the

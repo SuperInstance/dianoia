@@ -1,18 +1,20 @@
-//! The grid world: a 6×5 floor, a goal in the far corner, seeded traps,
+//! The grid world: a 4×4 floor, a goal in the far corner, one seeded trap,
 //! four moves.
 //!
-//! A single-player sparse world. Every reward is terminal — +48 for
-//! reaching the goal, −24 for stepping on a trap — so the whole episode is
-//! credited through the eligibility trace, which is exactly the credit
-//! assignment the mind must survive to learn "toward the goal, away from
-//! the traps" with no per-step signal at all.
+//! A single-player shaped world. Each non-terminal step pays +1 when the
+//! move reduces Manhattan distance to the goal, and −1 otherwise, including
+//! a blocked bump into a wall. Reaching the goal pays +33 and ends the
+//! episode. Stepping on the trap pays −15 and ends the episode. After 24
+//! steps the episode ends with reward 0. Terminal credit still runs through
+//! the eligibility trace, because this world reports terminal rewards as
+//! episode outcomes.
 //!
 //! # Observation bits
 //!
 //! | bits | meaning |
 //! |------|---------|
-//! | 0..5 | one-hot column |
-//! | 6..10 | one-hot row |
+//! | 0..3 | one-hot column |
+//! | 4..7 | one-hot row |
 //! | 11..14 | goal is East / West / North / South |
 //! | 15..18 | wall North / East / South / West |
 //! | 19..22 | adjacent cell North / East / South / West is a trap |
@@ -77,7 +79,7 @@ impl Move {
     }
 }
 
-/// A 6×5 grid world with a goal in the far corner and seeded traps.
+/// A 4×4 grid world with a goal in the far corner and one seeded trap.
 #[derive(Clone, Debug)]
 pub struct GridWorld {
     seed: u64,

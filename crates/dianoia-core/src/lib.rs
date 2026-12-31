@@ -31,7 +31,8 @@
 //!    agent's hand-initialized linear weights, but *earned* by counting.
 //! 2. **Concepts** (grown online). After every step the mind forms candidate
 //!    conjunctions of currently salient bits (world bits crossed with the
-//!    chosen action's tag bits). Candidates are counted in a bounded cache;
+//!    chosen action's tag bits, plus order-2 triples of two world bits and
+//!    one action bit). Candidates are counted in a bounded cache;
 //!    when a candidate reaches support and an integer mutual-information
 //!    threshold, it is admitted to the concept table as an admitted
 //!    [`Concept`] and starts contributing to every later decision. Concepts
@@ -86,8 +87,12 @@ pub use bits::{Obs, ACTION_BASE, ACTION_BITS, OBS_BITS, OBS_WORDS, WORLD_BITS};
 pub use facet::{Candidate, Concept, Facet, CAND_SLOTS};
 pub use json::Json;
 pub use learn::{apply_terminal, candidate_llr, learn_step, Eligibility, MindConfigRef, SeenStep};
+pub use live::{
+    decide, decide_on, decide_recording, learn, learn_on, learn_terminal, live_world_id, LiveTraces,
+};
 pub use log2::{log2_fp, FP_ONE};
-pub use mind::{Mind, MindConfig, DEFAULT_CONCEPT_BUDGET};
+pub use mind::{Mind, MindConfig, DEFAULT_CONCEPT_BUDGET, FILE_VERSION};
+pub use plato_room_core::Digest;
 pub use policy::{choose_action, score_actions, FeatureMode, ScoredAction, SCORE_QUANTUM};
 pub use reason::{parse_reason, BitKind, Reason, ReasonBasis, ReasonStance, Stance};
 pub use session::{run_session, SessionConfig, SessionReport, StepRecord, Termination};

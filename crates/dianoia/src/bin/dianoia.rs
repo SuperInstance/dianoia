@@ -3,7 +3,7 @@
 //! ```text
 //! dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]
 //! dianoia session --world grid [--seed N] [--mind PATH] [--save PATH] [--frozen]
-//! dianoia live decide|learn ...
+//! dianoia live decide|learn ... [--admit-negative]
 //! dianoia census --mind PATH
 //! dianoia worlds
 //! ```
@@ -13,12 +13,15 @@
 
 use dianoia::demo::{run_demo, DemoConfig, WORLD_NAMES};
 use dianoia_core::bits::{Obs, WORLD_BITS};
-use dianoia_core::live::{decide, learn};
+use dianoia_core::live::{decide_recording, learn_on, learn_terminal};
 use dianoia_core::policy::FeatureMode;
 use dianoia_core::reason::{census_bit_line, census_line};
 use dianoia_core::session::{run_session, SessionConfig};
 use dianoia_core::Mind;
-use dianoia_host::{load_mind, save_mind, world_by_name, Args};
+use dianoia_host::{
+    apply_admit_negative, live_cli_tag, live_facet_id, load_live_traces, load_mind,
+    print_session_step, save_live_traces, save_mind, world_by_name, Args,
+};
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -51,9 +54,9 @@ fn main() {
 fn print_help() {
     println!("dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]");
     println!("dianoia session --world grid [--seed N] [--steps N] [--mind PATH] [--save PATH] [--frozen]");
-    println!("dianoia live decide --world NAME --bits 1,4 --actions N [--mind PATH] [--step N] [--seed N]");
+    println!("dianoia live decide --world NAME --bits 1,4 --actions N [--mind PATH] [--step N] [--seed N] [--admit-negative]");
     println!(
-        "dianoia live learn --world NAME --bits 1,4 --action I --actions N --reward R --mind PATH"
+        "dianoia live learn --world NAME --bits 1,4 --action I --actions N --reward R --mind PATH [--terminal] [--admit-negative]"
     );
     println!("dianoia census --mind PATH [--bits N] [--concepts N]");
     println!("dianoia worlds");
@@ -135,6 +138,9 @@ fn cmd_session(args: &Args) -> i32 {
     println!("identity-before {}", report.identity_before.to_hex());
     println!("identity-after {}", report.identity_after.to_hex());
     println!("concepts {}", report.concepts_after);
+    for step in &report.records {
+        print_session_step(step);
+    }
     if let Some(path) = args.get("save") {
         if let Err(e) = save_mind(&mind, path) {
             eprintln!("mind save failed: {e}");
@@ -158,13 +164,22 @@ fn cmd_live(args: &Args) -> i32 {
         }
     };
     let obs = parse_bits(args.get("bits").unwrap_or(""));
+    apply_admit_negative(&mut mind, args);
+    let facet = live_facet_id(world, seed);
+    let mut traces = load_live_traces(mind_path);
     match action {
         "decide" => {
             let actions = args.get_u32("actions").unwrap_or(0) as u16;
             let step = args.get_u64("step").unwrap_or(mind.step_count());
-            let tags: Vec<u32> = (0..actions).map(u32::from).collect();
-            match decide(&mut mind, world, &obs, &tags, step) {
+            let tags: Vec<u32> = (0..u32::from(actions)).map(live_cli_tag).collect();
+            match decide_recording(&mut mind, &mut traces, facet, world, &obs, &tags, step) {
                 Some((choice, score)) => {
+                    if let Some(path) = mind_path {
+                        if let Err(e) = save_live_traces(&traces, path) {
+                            eprintln!("trace save failed: {e}");
+                            return 2;
+                        }
+                    }
                     println!("action {choice}");
                     println!("score {score}");
                     println!("steps {}", mind.step_count());
@@ -189,11 +204,26 @@ fn cmd_live(args: &Args) -> i32 {
                 eprintln!("action out of range");
                 return 2;
             }
-            learn(&mut mind, world, &obs, choice, actions, reward);
+            learn_on(
+                &mut mind,
+                facet,
+                world,
+                &obs,
+                live_cli_tag(choice),
+                actions,
+                reward,
+            );
+            if args.has("terminal") {
+                learn_terminal(&mut mind, &mut traces, facet, world, reward);
+            }
             let save = args.get("save").or(mind_path);
             if let Some(path) = save {
                 if let Err(e) = save_mind(&mind, path) {
                     eprintln!("mind save failed: {e}");
+                    return 2;
+                }
+                if let Err(e) = save_live_traces(&traces, path) {
+                    eprintln!("trace save failed: {e}");
                     return 2;
                 }
                 println!("saved {path}");

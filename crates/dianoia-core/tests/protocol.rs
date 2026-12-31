@@ -103,7 +103,7 @@ fn the_pinned_digest_is_stable() {
     let hex = mind.identity_hex();
     assert_eq!(
         hex,
-        "5a0698bdd10328a8322eaf3f203f78fa234a22cdfcf81dfe34ad86e234a00c3b"
+        "c9425891bd5e295a01cfb39d73aa1760a3d94b9c3a4d2ac14e750d366de5fa98"
     );
 }
 
@@ -141,8 +141,9 @@ fn commitments_match_the_room_format() {
 #[test]
 fn a_mind_file_continues_its_growth_exactly() {
     // Living 20 + 20 episodes with a save/load in between must be the
-    // same mind as living 40 episodes straight through: a mind file is a
-    // mind, not a checkpoint.
+    // same mind as living 40 episodes straight through. This biased world
+    // held 0 candidate slots at the save; the sequence-world continuity
+    // test covers a save while candidates are still counting.
     let straight = {
         let mut mind = Mind::blank(9);
         for i in 0..40u64 {

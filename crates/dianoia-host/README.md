@@ -14,7 +14,11 @@ dianoia-live learn --world tutorial --bits 3,6 --action 0 --actions 4 --reward 8
 
 `dianoia-session` prints the full transcript. `dianoia-dataset` writes one
 JSONL row per step. `dianoia-bench` prints the learning curve and a timing.
-`dianoia-live` decides now and counts the outcome later.
+`dianoia-live` decides now and counts the outcome later. Live tags are
+`index + 1`. Negative-concept admission stays off unless
+`--admit-negative` is present. `learn --terminal` credits the live
+eligibility trace. A closed-world `--world` name uses that world's facet
+key.
 
 The single command `dianoia`, from the `dianoia` crate, is the shorter
 proof: it trains a blank mind and prints the score before and after.

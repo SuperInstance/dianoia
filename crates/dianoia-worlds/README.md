@@ -1,7 +1,11 @@
 # dianoia-worlds
 
-Example worlds for the dianoia mind: a sparse grid, a dense bandit, an
+Example worlds for the dianoia mind: a shaped 4×4 grid, a dense bandit, an
 order-2 Markov sequence, self-play tic-tac-toe, and chess via `chess-core`.
+
+The grid is a 4×4 floor with one trap. A non-terminal step pays +1 when
+the move reduces Manhattan distance to the goal, and −1 otherwise. The
+goal pays +33, the trap pays −15, and the episode ends after 24 steps.
 
 ```toml
 [dependencies]

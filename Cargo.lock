@@ -10,7 +10,7 @@ checksum = "47537663249765c6d684d9678883a3d48f9324cd434b224ee1f4116e6c6e7c65"
 
 [[package]]
 name = "dianoia"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "dianoia-core",
  "dianoia-host",
@@ -20,14 +20,14 @@ dependencies = [
 
 [[package]]
 name = "dianoia-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "plato-room-core",
 ]
 
 [[package]]
 name = "dianoia-host"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "dianoia-core",
  "dianoia-worlds",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "dianoia-worlds"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chess-core",
  "dianoia-core",

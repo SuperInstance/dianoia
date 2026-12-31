@@ -16,7 +16,8 @@
 //! bit counters, and every admitted concept with its conjunction and
 //! evidence. The candidate cache is deliberately **not** part of the
 //! identity: it is pre-conscious scratch, and a mind's identity is what it
-//! believes, not what it is currently wondering about.
+//! believes, not what it is currently wondering about. Version-3 mind
+//! files still store that cache so growth can continue after a reload.
 //!
 //! Facets are encoded sorted by world id, so the identity of a mind does
 //! not depend on the order in which it met its worlds. Two minds that lived
@@ -25,11 +26,13 @@
 //!
 //! # Persistence
 //!
-//! The same canonical encoding is the mind-file format: [`Mind::encode`]
-//! writes the bytes, [`Mind::decode`] reads them back, and the decoded mind
-//! has the same identity. A mind is a file; growth continues where it left
-//! off. Learning is counting, and counting is order-dependent, so a mind
-//! file replayed into the same worlds continues growing — it never
+//! The identity digest covers that canonical encoding. The mind-file
+//! format writes the same admitted evidence and also the candidate cache,
+//! so a saved mind can keep counting the conjunctions it had not yet
+//! judged. Version-2 files remain readable; they restore admitted evidence
+//! and start with an empty cache. The identity stays a digest of admitted
+//! evidence. Learning is counting, and counting is order-dependent, so a
+//! mind file replayed into the same worlds continues growing — it never
 //! "resets" to a canonical state, because understanding is a path, not a
 //! point.
 
@@ -42,8 +45,14 @@ use crate::learn::MindConfigRef;
 /// Magic bytes at the start of the canonical mind encoding.
 pub const CANONICAL_MAGIC: &[u8; 4] = b"DMND";
 
-/// Version byte of the canonical mind encoding.
+/// Version byte of the canonical identity encoding.
+///
+/// The identity covers admitted evidence. It does not cover the candidate
+/// cache.
 pub const CANONICAL_VERSION: u8 = 2;
+
+/// Version byte of a mind file that also stores the candidate cache.
+pub const FILE_VERSION: u8 = 3;
 
 /// Default concept budget per facet.
 pub const DEFAULT_CONCEPT_BUDGET: usize = 512;
@@ -160,11 +169,16 @@ impl Mind {
     ///
     /// The encoding is a pure function of what the mind believes (plus its
     /// seed and configuration), so the same beliefs always encode to the
-    /// same bytes, in debug and in release builds alike.
+    /// same bytes, in debug and in release builds alike. The candidate
+    /// cache is omitted: it is scratch, not belief.
     pub fn canonical_bytes(&self) -> Vec<u8> {
+        self.encode_body(CANONICAL_VERSION, false)
+    }
+
+    fn encode_body(&self, version: u8, with_cache: bool) -> Vec<u8> {
         let mut c = Canonical::new();
         c.bytes(CANONICAL_MAGIC);
-        c.u8(CANONICAL_VERSION);
+        c.u8(version);
         c.u64(self.seed);
         c.u32(self.config.concept_budget as u32);
         c.u32(self.config.min_support);
@@ -199,6 +213,19 @@ impl Mind {
                 c.u32(con.born);
                 c.u32(con.seen);
             }
+            if with_cache {
+                for cand in f.cands.iter() {
+                    for &w in cand.mask.words.iter() {
+                        c.u64(w);
+                    }
+                    for &w in cand.pattern.words.iter() {
+                        c.u64(w);
+                    }
+                    c.u32(cand.seen);
+                    c.u32(cand.pos);
+                    c.u32(cand.neg);
+                }
+            }
         }
         c.finish()
     }
@@ -217,25 +244,32 @@ impl Mind {
         self.identity_digest().to_hex()
     }
 
-    /// Encode the mind for storage (same bytes as the identity input).
+    /// Encode the mind for storage.
+    ///
+    /// Version-3 files carry the candidate cache after each facet's
+    /// concepts. The identity digest still hashes [`Mind::canonical_bytes`],
+    /// which omits that cache.
     pub fn encode(&self) -> Vec<u8> {
-        self.canonical_bytes()
+        self.encode_body(FILE_VERSION, true)
     }
 
-    /// Decode a mind from canonical bytes.
+    /// Decode a mind from file bytes.
     ///
-    /// The decoded mind carries the same identity as the mind that was
-    /// encoded: every counter and concept is restored, and the bit weights
-    /// are recomputed from the counters (weights are always derived, never
-    /// stored).
+    /// Version 2 restores admitted evidence and leaves the candidate cache
+    /// empty. Version 3 also restores the cache. The decoded mind carries
+    /// the same identity as the mind that was encoded: every counter and
+    /// concept is restored, and the bit weights are recomputed from the
+    /// counters (weights are always derived, never stored).
     pub fn decode(bytes: &[u8]) -> Result<Mind, DecodeError> {
         let mut r = Reader::new(bytes);
         if r.bytes()? != CANONICAL_MAGIC {
             return Err(DecodeError);
         }
-        if r.u8()? != CANONICAL_VERSION {
+        let version = r.u8()?;
+        if version != CANONICAL_VERSION && version != FILE_VERSION {
             return Err(DecodeError);
         }
+        let with_cache = version == FILE_VERSION;
         let seed = r.u64()?;
         let concept_budget = r.u32()? as usize;
         let min_support = r.u32()?;
@@ -290,6 +324,23 @@ impl Mind {
             f.bit_pos = bit_pos;
             f.bit_neg = bit_neg;
             f.concepts = concepts;
+            if with_cache {
+                for cand in f.cands.iter_mut() {
+                    let mut mask = crate::bits::Obs::ZERO;
+                    for w in mask.words.iter_mut() {
+                        *w = r.u64()?;
+                    }
+                    let mut pattern = crate::bits::Obs::ZERO;
+                    for w in pattern.words.iter_mut() {
+                        *w = r.u64()?;
+                    }
+                    cand.mask = mask;
+                    cand.pattern = pattern;
+                    cand.seen = r.u32()?;
+                    cand.pos = r.u32()?;
+                    cand.neg = r.u32()?;
+                }
+            }
             f.refresh_all_bits();
             facets.push(f);
         }
@@ -324,7 +375,9 @@ impl Mind {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mind, MindConfig, CANONICAL_MAGIC, CANONICAL_VERSION, DEFAULT_CONCEPT_BUDGET};
+    use super::{
+        Mind, MindConfig, CANONICAL_MAGIC, CANONICAL_VERSION, DEFAULT_CONCEPT_BUDGET, FILE_VERSION,
+    };
     use crate::bits::Obs;
     use crate::facet::Concept;
     use crate::world::{world_id, Step, World};
@@ -426,6 +479,41 @@ mod tests {
         let mut stretched = bytes.clone();
         stretched.push(0);
         assert!(Mind::decode(&stretched).is_err());
+        // Version-2 identity bytes still decode, with an empty cache.
+        let v2 = Mind::decode(&m.canonical_bytes()).unwrap();
+        assert_eq!(v2.identity_digest(), m.identity_digest());
+        assert_eq!(v2.facets[0].candidate_count(), 0);
+    }
+
+    #[test]
+    fn a_saved_mind_restores_in_flight_candidates() {
+        let mut m = Mind::blank(3);
+        {
+            let f = m.facet_for(&Grid1);
+            let mut mask = Obs::ZERO;
+            mask.set(4);
+            mask.set(9);
+            let mut pattern = Obs::ZERO;
+            pattern.set(4);
+            pattern.set(9);
+            f.cands[0] = crate::facet::Candidate {
+                mask,
+                pattern,
+                seen: 7,
+                pos: 5,
+                neg: 2,
+            };
+        }
+        let before = m.identity_digest();
+        let back = Mind::decode(&m.encode()).unwrap();
+        assert_eq!(back.identity_digest(), before);
+        assert_eq!(back.facets[0].candidate_count(), 1);
+        assert_eq!(back.facets[0].cands[0].seen, 7);
+        assert_eq!(back.facets[0].cands[0].pos, 5);
+        assert_eq!(back.facets[0].cands[0].neg, 2);
+        let dropped = Mind::decode(&m.canonical_bytes()).unwrap();
+        assert_eq!(dropped.identity_digest(), before);
+        assert_eq!(dropped.facets[0].candidate_count(), 0);
     }
 
     #[test]
@@ -436,6 +524,10 @@ mod tests {
         assert_eq!(&bytes[..4], &[4u8, 0, 0, 0]);
         assert_eq!(&bytes[4..8], CANONICAL_MAGIC);
         assert_eq!(bytes[8], CANONICAL_VERSION);
+        let file = m.encode();
+        assert_eq!(&file[..4], &[4u8, 0, 0, 0]);
+        assert_eq!(&file[4..8], CANONICAL_MAGIC);
+        assert_eq!(file[8], FILE_VERSION);
     }
 
     #[test]

@@ -4,6 +4,35 @@ All notable changes to this crate are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- After the current pairs, the mind also proposes order-2 triples: each
+  pair of salient world bits crossed with each kept action-tag bit. On
+  this Thor the sequence demo moved from `-238` to `-104` with 311
+  concepts, including 27 context-and-action triples. Grid stayed `254`
+  and bandit stayed `230`. The sequence mind is still below the
+  main-successor sum of `348`.
+
+### Fixed
+
+- Live CLI tags are `index + 1`, so action 0 writes action bits and can be
+  learned.
+- Live decide and learn leave negative-concept admission at the mind
+  file's setting unless `--admit-negative` is present.
+- `dianoia demo` prints facet outcomes beside the identity. A chess
+  identity that moved with `outcomes 0-0` is not chess skill.
+- `dianoia session` prints the same reason and commitment lines as
+  `dianoia-session`.
+- The published grid description matches the 4×4 shaped world: one trap,
+  +33 / −15, and per-step Manhattan +1 / −1.
+- Mind files are version 3 and store the candidate cache. Version-2 files
+  still load. The identity digest still covers admitted evidence only.
+- Live `decide` records an eligibility trace. `learn --terminal` credits
+  that trace with the episode reward. A closed-world name uses that
+  world's own facet key.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
