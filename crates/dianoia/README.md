@@ -45,8 +45,8 @@ Chess is included. Eight sessions move the identity and do not yet move
 the score. The demo prints `outcomes 0-0` and `concepts 0` beside that
 moved identity. A moved identity is not chess skill when the outcomes
 stay 0-0: chess pays only at the end of a long game, and this mind does
-not search. The current chess world is a playable stepper, not a strong
-player.
+not search. The published chess demo stays on the start position. The
+current chess world is a playable stepper. Current chess is not strong.
 
 ## Use it from a program
 
@@ -86,9 +86,10 @@ you need a piece this command does not expose.
 | the separate tools and JSONL datasets | `dianoia-host` |
 | the learning-curve bench | `dianoia-bench` from `dianoia-host` |
 
-`docs/tutorial.md` walks through the demo. `docs/components.md` shows the
-same mind through the split crates. `docs/agents.md` is the command
-contract for a program that drives the binary.
+`docs/guide.md` and `docs/tutorial.md` walk through the demo.
+`docs/components.md` shows the same mind through the split crates.
+`docs/agents.md` is the command contract for a program that drives the
+binary. The demo is a demo. It is not a proof.
 
 The mind is integer-only and deterministic. It counts evidence and grows
 conjunctions. It does not search, and it does not call a language model.

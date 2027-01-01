@@ -1,10 +1,11 @@
 # Tutorial: watch a mind learn
 
 This tutorial uses the `dianoia` command. The numbers below were measured
-on host `thor` with the 0.2.0 release build. The demo is deterministic, so
-the same seed prints the same sums.
+on host `thor` with the 0.3.0 release build. The demo is deterministic, so
+the same seed prints the same sums. The demo is a before-and-after integer
+score. It is not a proof.
 
-## 1. Install and run the proof
+## 1. Install and run the demo
 
 ```sh
 cargo install dianoia
@@ -71,8 +72,9 @@ after 24 steps.
 The chess demo prints `outcomes` and `concepts` beside the identity. After
 eight sessions the identity moved because the step count moved. Outcomes
 stayed `0-0` and concepts stayed 0. A moved identity is not chess skill
-when outcomes stay 0-0. The chess world is a playable stepper. It is not
-a strong player.
+when outcomes stay 0-0. The published chess demo stays on the start
+position. The chess world is a playable stepper. Current chess is not
+strong.
 
 ## 4. Keep one episode
 
