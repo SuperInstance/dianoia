@@ -481,8 +481,8 @@ mod tests {
         let _ = run_session(&mut world, &mut mind, &cfg(true));
         let facet = mind.facet_of(&world_id("default-tag", 1, &[])).unwrap();
         // Default tag 1 writes action bit 448. A counted action 0 moves it.
-        let counted = facet.bit_pos[crate::bits::ACTION_BASE]
-            + facet.bit_neg[crate::bits::ACTION_BASE];
+        let counted =
+            facet.bit_pos[crate::bits::ACTION_BASE] + facet.bit_neg[crate::bits::ACTION_BASE];
         assert!(counted > 0, "action 0 left bit 448 uncounted");
     }
 }
