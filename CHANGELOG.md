@@ -4,6 +4,23 @@ All notable changes to this crate are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2027-01-01
+
+### Fixed
+
+- `dianoia-core`'s `record_decision` carries a justified
+  `#[allow(clippy::too_many_arguments)]`. The eight parameters are already
+  published API; grouping them into a struct would break every caller for
+  a lint. No behaviour changes.
+- One test line in `dianoia-core` is reformatted to the current rustfmt.
+  The expression is identical.
+
+### Added
+
+- A GitHub Actions workflow: tests, doctests, clippy with warnings denied,
+  `cargo fmt --check`, docs with warnings denied, and a test run on the
+  declared MSRV (1.77).
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

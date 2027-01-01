@@ -220,6 +220,9 @@ pub fn decide_recording(
 }
 
 /// Record one lived decision for later terminal credit.
+// Eight parameters, every one of them load-bearing and already part of the
+// published API: grouping them into a struct would break callers for a lint.
+#[allow(clippy::too_many_arguments)]
 pub fn record_decision(
     mind: &Mind,
     traces: &mut LiveTraces,

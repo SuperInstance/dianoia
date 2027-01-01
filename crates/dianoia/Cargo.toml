@@ -33,9 +33,9 @@ default = ["chess"]
 chess = ["dianoia-worlds/chess"]
 
 [dependencies]
-dianoia-core = { path = "../dianoia-core", version = "0.3.0" }
-dianoia-worlds = { path = "../dianoia-worlds", version = "0.3.0" }
-dianoia-host = { path = "../dianoia-host", version = "0.3.0" }
+dianoia-core = { path = "../dianoia-core", version = "0.3.1" }
+dianoia-worlds = { path = "../dianoia-worlds", version = "0.3.1" }
+dianoia-host = { path = "../dianoia-host", version = "0.3.1" }
 plato-room-core = "0.1"
 
 [lints]
