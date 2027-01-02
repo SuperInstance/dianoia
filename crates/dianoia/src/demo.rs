@@ -5,8 +5,9 @@
 //! sums are integers. A higher trained sum is the visible effect of the
 //! counting. The identity digest moves because the mind's evidence moved.
 
+use dianoia_core::mind::MAX_CANDIDATE_SLOTS;
 use dianoia_core::session::{run_session, SessionConfig};
-use dianoia_core::Mind;
+use dianoia_core::{Mind, MindConfig};
 use dianoia_host::world_by_name;
 
 /// Worlds the demo and the `dianoia` command can open.
@@ -23,6 +24,8 @@ pub struct DemoConfig {
     pub sessions: u32,
     /// Frozen episodes scored before and after training.
     pub evals: u32,
+    /// How the mind grows: cache size, support, evidence thresholds, negative rules.
+    pub mind: MindConfig,
 }
 
 impl DemoConfig {
@@ -33,6 +36,7 @@ impl DemoConfig {
             seed: 1,
             sessions: 20,
             evals: 8,
+            mind: MindConfig::DEFAULT,
         }
     }
 
@@ -50,6 +54,7 @@ impl DemoConfig {
             seed: 1,
             sessions,
             evals: 8,
+            mind: MindConfig::DEFAULT,
         }
     }
 }
@@ -137,14 +142,20 @@ pub fn run_demo(cfg: &DemoConfig) -> Result<DemoReport, String> {
     if cfg.evals == 0 {
         return Err("evals must be at least 1".into());
     }
+    if !(1..=MAX_CANDIDATE_SLOTS).contains(&cfg.mind.candidate_slots) {
+        return Err(format!(
+            "candidate slots must be 1 to {MAX_CANDIDATE_SLOTS}"
+        ));
+    }
 
     let zero_sum = matches!(cfg.world.as_str(), "ttt" | "chess");
-    let blank = Mind::blank(cfg.seed);
+    let mut blank = Mind::blank(cfg.seed);
+    blank.config = cfg.mind;
     let identity_before = blank.identity_hex();
     let (baseline_reward_sum, baseline_decisive) =
         evaluate(&cfg.world, cfg.seed, &blank, cfg.evals, zero_sum);
 
-    let mut mind = Mind::blank(cfg.seed);
+    let mut mind = blank.clone();
     let train_cfg = SessionConfig {
         learn: true,
         ..SessionConfig::default()

@@ -459,11 +459,11 @@ fn push_recent(list: &mut Vec<usize>, extra: &[usize], cap: usize) {
 /// throw its evidence away. Probe a short window, and only then replace the
 /// weakest candidate in that window.
 fn place_candidate(facet: &Facet, mask: &Obs, pattern: &Obs) -> usize {
-    let start = slot_of(mask, pattern);
+    let start = slot_of(mask, pattern, facet.cands.len());
     let mut weakest = start;
     let mut weakest_seen = u32::MAX;
     for k in 0..8 {
-        let slot = (start + k) % crate::facet::CAND_SLOTS;
+        let slot = (start + k) % facet.cands.len();
         let cand = &facet.cands[slot];
         if cand.is_empty() || (cand.mask == *mask && cand.pattern == *pattern) {
             return slot;
@@ -478,7 +478,7 @@ fn place_candidate(facet: &Facet, mask: &Obs, pattern: &Obs) -> usize {
 
 /// Slot index of a (mask, pattern) conjunction: a fixed SplitMix-style mix
 /// of the words, folded into the cache.
-fn slot_of(mask: &Obs, pattern: &Obs) -> usize {
+fn slot_of(mask: &Obs, pattern: &Obs, slots: usize) -> usize {
     let mut z = 0x243F_6A88_85A3_08D3u64;
     for i in 0..crate::bits::OBS_WORDS {
         z ^= mask
@@ -491,7 +491,7 @@ fn slot_of(mask: &Obs, pattern: &Obs) -> usize {
             .rotate_left(31);
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     }
-    (z % crate::facet::CAND_SLOTS as u64) as usize
+    (z % slots as u64) as usize
 }
 
 /// Judge one touched slot: admit, free, or keep counting.
@@ -826,13 +826,14 @@ mod tests {
         let mut pattern = Obs::ZERO;
         pattern.set(4);
         pattern.set(448);
-        let a = slot_of(&mask, &pattern);
-        let b = slot_of(&mask, &pattern);
+        let a = slot_of(&mask, &pattern, 512);
+        let b = slot_of(&mask, &pattern, 512);
         assert_eq!(a, b);
-        assert!(a < crate::facet::CAND_SLOTS);
+        assert!(a < 512);
+        assert!(slot_of(&mask, &pattern, 3) < 3);
         let mut other = mask;
         other.set(9);
-        assert_ne!(slot_of(&other, &pattern), a);
+        assert_ne!(slot_of(&other, &pattern, 512), a);
     }
 
     #[test]

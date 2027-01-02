@@ -188,11 +188,8 @@ pub fn run_session(world: &mut dyn World, mind: &mut Mind, cfg: &SessionConfig) 
         match mind.facets.iter().position(|f| f.world == world_id) {
             Some(i) => i,
             None => {
-                mind.facets.push(crate::facet::Facet::new(
-                    world_id,
-                    world.name(),
-                    mind.config.concept_budget,
-                ));
+                let facet = mind.new_facet(world_id, world.name());
+                mind.facets.push(facet);
                 mind.facets.len() - 1
             }
         }

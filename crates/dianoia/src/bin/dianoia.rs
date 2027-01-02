@@ -1,7 +1,7 @@
 //! The plug-and-play command.
 //!
 //! ```text
-//! dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]
+//! dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH] [GROWTH]
 //! dianoia session --world grid [--seed N] [--mind PATH] [--save PATH] [--frozen]
 //! dianoia live decide|learn ... [--admit-negative]
 //! dianoia census --mind PATH
@@ -17,7 +17,7 @@ use dianoia_core::live::{decide_recording, learn_on, learn_terminal};
 use dianoia_core::policy::FeatureMode;
 use dianoia_core::reason::{census_bit_line, census_line};
 use dianoia_core::session::{run_session, SessionConfig};
-use dianoia_core::Mind;
+use dianoia_core::{Mind, MindConfig};
 use dianoia_host::{
     apply_admit_negative, live_cli_tag, live_facet_id, load_live_traces, load_mind,
     print_session_step, save_live_traces, save_mind, world_by_name, Args,
@@ -52,7 +52,8 @@ fn main() {
 }
 
 fn print_help() {
-    println!("dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]");
+    println!("dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH] [GROWTH]");
+    println!("  GROWTH: --candidate-slots N  --concept-budget N  --min-support N  --mi-abs N  --mi-density N  --admit-negative");
     println!("dianoia session --world grid [--seed N] [--steps N] [--mind PATH] [--save PATH] [--frozen]");
     println!("dianoia live decide --world NAME --bits 1,4 --actions N [--mind PATH] [--step N] [--seed N] [--admit-negative]");
     println!(
@@ -60,6 +61,26 @@ fn print_help() {
     );
     println!("dianoia census --mind PATH [--bits N] [--concepts N]");
     println!("dianoia worlds");
+}
+
+/// Read the growth settings. A value that does not parse is an error, never a silent default.
+fn mind_settings(args: &Args, mind: &mut MindConfig) -> Result<(), String> {
+    fn read<T: std::str::FromStr>(args: &Args, name: &str, into: &mut T) -> Result<(), String> {
+        if args.has(name) {
+            *into = args
+                .get(name)
+                .and_then(|v| v.parse().ok())
+                .ok_or_else(|| format!("--{name} needs a whole number"))?;
+        }
+        Ok(())
+    }
+    read(args, "candidate-slots", &mut mind.candidate_slots)?;
+    read(args, "concept-budget", &mut mind.concept_budget)?;
+    read(args, "min-support", &mut mind.min_support)?;
+    read(args, "mi-abs", &mut mind.mi_abs)?;
+    read(args, "mi-density", &mut mind.mi_density)?;
+    mind.admit_negative |= args.has("admit-negative");
+    Ok(())
 }
 
 fn cmd_demo(args: &Args) -> i32 {
@@ -73,6 +94,10 @@ fn cmd_demo(args: &Args) -> i32 {
     }
     if let Some(evals) = args.get_u32("evals") {
         cfg.evals = evals;
+    }
+    if let Err(e) = mind_settings(args, &mut cfg.mind) {
+        eprintln!("{e}");
+        return 2;
     }
     match run_demo(&cfg) {
         Ok(report) => {

@@ -39,7 +39,8 @@
 use alloc::vec::Vec;
 use plato_room_core::{Canonical, DecodeError, Digest, Reader};
 
-use crate::facet::Facet;
+pub use crate::facet::MAX_CANDIDATE_SLOTS;
+use crate::facet::{Facet, CAND_SLOTS};
 use crate::learn::MindConfigRef;
 
 /// Magic bytes at the start of the canonical mind encoding.
@@ -53,6 +54,12 @@ pub const CANONICAL_VERSION: u8 = 2;
 
 /// Version byte of a mind file that also stores the candidate cache.
 pub const FILE_VERSION: u8 = 3;
+
+/// Version byte of a mind file whose candidate cache is not the default size.
+///
+/// It is version 3 with the cache sizes written down. A default mind still
+/// writes version 3, so older readers can open it.
+pub const SIZED_FILE_VERSION: u8 = 4;
 
 /// Default concept budget per facet.
 pub const DEFAULT_CONCEPT_BUDGET: usize = 512;
@@ -75,6 +82,13 @@ pub struct MindConfig {
     /// Off by default. On this Thor it lifted the sequence world and hurt
     /// the grid world, so a world opts in rather than inheriting it.
     pub admit_negative: bool,
+    /// Candidate cache slots in each facet made from now on.
+    ///
+    /// A world with many useful conjunctions loses counts in a small cache.
+    /// Each slot takes memory, so the default stays small. The identity
+    /// digest covers neither the cache nor its size. A facet holds at least
+    /// one slot and at most [`MAX_CANDIDATE_SLOTS`].
+    pub candidate_slots: usize,
 }
 
 impl MindConfig {
@@ -86,6 +100,7 @@ impl MindConfig {
         mi_density: 20,
         elig_cap: 2048,
         admit_negative: false,
+        candidate_slots: CAND_SLOTS,
     };
 
     /// The growth-engine view of this config.
@@ -130,6 +145,12 @@ impl Mind {
         }
     }
 
+    /// An empty facet grown under this mind's configuration. It is not added to the mind.
+    pub fn new_facet(&self, world: Digest, name: &str) -> Facet {
+        let c = &self.config;
+        Facet::with_slots(world, name, c.concept_budget, c.candidate_slots)
+    }
+
     /// The facet for a world, creating it on first contact.
     ///
     /// First contact is the moment a mind starts developing understanding of
@@ -140,8 +161,8 @@ impl Mind {
         if let Some(i) = self.facets.iter().position(|f| f.world == id) {
             return &mut self.facets[i];
         }
-        self.facets
-            .push(Facet::new(id, world.name(), self.config.concept_budget));
+        let facet = self.new_facet(id, world.name());
+        self.facets.push(facet);
         let last = self.facets.len() - 1;
         &mut self.facets[last]
     }
@@ -186,6 +207,9 @@ impl Mind {
         c.u64(self.config.mi_density as u64);
         c.u32(self.config.elig_cap as u32);
         c.u8(u8::from(self.config.admit_negative));
+        if version == SIZED_FILE_VERSION {
+            c.u32(self.config.candidate_slots.clamp(1, MAX_CANDIDATE_SLOTS) as u32);
+        }
         c.u32(self.facets.len() as u32);
         for &i in self.canonical_order().iter() {
             let f = &self.facets[i];
@@ -214,6 +238,9 @@ impl Mind {
                 c.u32(con.seen);
             }
             if with_cache {
+                if version == SIZED_FILE_VERSION {
+                    c.u32(f.cands.len() as u32);
+                }
                 for cand in f.cands.iter() {
                     for &w in cand.mask.words.iter() {
                         c.u64(w);
@@ -246,17 +273,24 @@ impl Mind {
 
     /// Encode the mind for storage.
     ///
-    /// Version-3 files carry the candidate cache after each facet's
+    /// Files of version 3 and 4 carry the candidate cache after each facet's
     /// concepts. The identity digest still hashes [`Mind::canonical_bytes`],
     /// which omits that cache.
     pub fn encode(&self) -> Vec<u8> {
-        self.encode_body(FILE_VERSION, true)
+        let default_size = self.config.candidate_slots == CAND_SLOTS
+            && self.facets.iter().all(|f| f.cands.len() == CAND_SLOTS);
+        let version = if default_size {
+            FILE_VERSION
+        } else {
+            SIZED_FILE_VERSION
+        };
+        self.encode_body(version, true)
     }
 
     /// Decode a mind from file bytes.
     ///
     /// Version 2 restores admitted evidence and leaves the candidate cache
-    /// empty. Version 3 also restores the cache. The decoded mind carries
+    /// empty. Version 3 also restores the cache, and version 4 its size. The decoded mind carries
     /// the same identity as the mind that was encoded: every counter and
     /// concept is restored, and the bit weights are recomputed from the
     /// counters (weights are always derived, never stored).
@@ -266,10 +300,19 @@ impl Mind {
             return Err(DecodeError);
         }
         let version = r.u8()?;
-        if version != CANONICAL_VERSION && version != FILE_VERSION {
+        if !(CANONICAL_VERSION..=SIZED_FILE_VERSION).contains(&version) {
             return Err(DecodeError);
         }
-        let with_cache = version == FILE_VERSION;
+        let with_cache = version != CANONICAL_VERSION;
+        let read_slots = |r: &mut Reader| -> Result<usize, DecodeError> {
+            if version != SIZED_FILE_VERSION {
+                return Ok(CAND_SLOTS);
+            }
+            match r.u32()? as usize {
+                slots @ 1..=MAX_CANDIDATE_SLOTS => Ok(slots),
+                _ => Err(DecodeError),
+            }
+        };
         let seed = r.u64()?;
         let concept_budget = r.u32()? as usize;
         let min_support = r.u32()?;
@@ -277,6 +320,7 @@ impl Mind {
         let mi_density = r.u64()? as i64;
         let elig_cap = r.u32()? as usize;
         let admit_negative = r.u8()? != 0;
+        let candidate_slots = read_slots(&mut r)?;
         let facet_count = r.u32()? as usize;
         let mut facets = Vec::with_capacity(facet_count.min(64));
         for _ in 0..facet_count {
@@ -317,7 +361,8 @@ impl Mind {
                     seen,
                 });
             }
-            let mut f = Facet::new(world, &name, concept_budget);
+            let slots = read_slots(&mut r)?;
+            let mut f = Facet::with_slots(world, &name, concept_budget, slots);
             f.steps = steps;
             f.pos_total = pos_total;
             f.neg_total = neg_total;
@@ -354,6 +399,7 @@ impl Mind {
             mi_density,
             elig_cap,
             admit_negative,
+            candidate_slots,
         };
         Ok(Mind {
             seed,
