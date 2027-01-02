@@ -162,22 +162,8 @@ fn chess_demo_prints_outcomes_beside_the_identity() {
 }
 
 #[test]
-fn the_cache_size_is_a_demo_setting() {
-    let demo = |slots: &str| {
-        let args = [
-            "demo",
-            "--world",
-            "sequence",
-            "--sessions",
-            "6",
-            "--evals",
-            "2",
-            "--candidate-slots",
-            slots,
-        ];
-        dianoia().args(args).output().expect("dianoia")
-    };
-    let plain = run(&[
+fn every_growth_setting_reaches_the_demo_mind() {
+    let base = [
         "demo",
         "--world",
         "sequence",
@@ -185,12 +171,32 @@ fn the_cache_size_is_a_demo_setting() {
         "6",
         "--evals",
         "2",
-    ]);
-    assert_eq!(String::from_utf8(demo("512").stdout).unwrap(), plain);
-    assert_ne!(String::from_utf8(demo("4096").stdout).unwrap(), plain);
-    for bad in ["0", "65537", "many"] {
-        let out = demo(bad);
-        assert!(!out.status.success(), "{bad}");
+    ];
+    let demo = |extra: &[&str]| dianoia().args(base).args(extra).output().expect("dianoia");
+    let text = |extra: &[&str]| String::from_utf8(demo(extra).stdout).unwrap();
+    let plain = run(&base);
+    let settings = [
+        ("--candidate-slots", "512", "4096"),
+        ("--concept-budget", "512", "3"),
+        ("--min-support", "24", "8"),
+        ("--mi-abs", "128", "100000"),
+        ("--mi-density", "20", "1"),
+    ];
+    for (flag, default, other) in settings {
+        assert_eq!(text(&[flag, default]), plain, "{flag}");
+        assert_ne!(text(&[flag, other]), plain, "{flag}");
+        for bad in [&[flag, "many"][..], &[flag]] {
+            let out = demo(bad);
+            assert!(!out.status.success(), "{bad:?}");
+            assert!(
+                String::from_utf8_lossy(&out.stderr).contains(flag),
+                "{bad:?}"
+            );
+        }
+    }
+    assert_ne!(text(&["--admit-negative"]), plain);
+    for bad in ["0", "65537"] {
+        let out = demo(&["--candidate-slots", bad]);
         assert!(
             String::from_utf8_lossy(&out.stderr).contains("1 to 65536"),
             "{bad}"
