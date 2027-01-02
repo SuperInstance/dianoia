@@ -43,8 +43,11 @@ pub const WEIGHT_GAIN: i32 = 8;
 /// Saturation bound of every weight.
 pub const WEIGHT_MAX: i32 = 65535;
 
-/// Slots in the candidate cache.
+/// Slots in the candidate cache, unless `MindConfig::candidate_slots` says otherwise.
 pub const CAND_SLOTS: usize = 512;
+
+/// The largest candidate cache a facet will hold or a mind file may declare.
+pub const MAX_CANDIDATE_SLOTS: usize = 65_536;
 
 /// Candidate conjunctions per learn step (salience-selected, deterministic).
 ///
@@ -183,15 +186,20 @@ pub struct Facet {
     /// Admitted concepts, in admission order; the id of a concept is its
     /// index in this table.
     pub concepts: Vec<Concept>,
-    /// Candidate cache: fixed size, open addressing, collisions replace.
-    pub cands: [Candidate; CAND_SLOTS],
+    /// Candidate cache: open addressing, collisions replace. Its length never changes.
+    pub cands: Vec<Candidate>,
     /// Concept budget for this facet (from the mind's config).
     pub concept_budget: usize,
 }
 
 impl Facet {
-    /// A fresh facet for a world.
+    /// A fresh facet for a world, with the default candidate cache.
     pub fn new(world: Digest, name: &str, concept_budget: usize) -> Facet {
+        Facet::with_slots(world, name, concept_budget, CAND_SLOTS)
+    }
+
+    /// A fresh facet with a candidate cache of `slots`, held to 1 to [`MAX_CANDIDATE_SLOTS`].
+    pub fn with_slots(world: Digest, name: &str, concept_budget: usize, slots: usize) -> Facet {
         Facet {
             world,
             name: alloc::string::String::from(name),
@@ -203,7 +211,7 @@ impl Facet {
             bit_w: [0; OBS_BITS],
             wordmask: [0; OBS_WORDS],
             concepts: Vec::new(),
-            cands: [Candidate::empty(); CAND_SLOTS],
+            cands: alloc::vec![Candidate::empty(); slots.clamp(1, MAX_CANDIDATE_SLOTS)],
             concept_budget,
         }
     }

@@ -346,11 +346,8 @@ fn ensure_facet(mind: &mut Mind, id: Digest, name: &str) -> usize {
     if let Some(i) = mind.facets.iter().position(|f| f.world == id) {
         return i;
     }
-    mind.facets.push(crate::facet::Facet::new(
-        id,
-        name,
-        mind.config.concept_budget,
-    ));
+    let facet = mind.new_facet(id, name);
+    mind.facets.push(facet);
     mind.facets.len() - 1
 }
 

@@ -1,7 +1,7 @@
 //! The plug-and-play command.
 //!
 //! ```text
-//! dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]
+//! dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--candidate-slots N] [--save PATH]
 //! dianoia session --world grid [--seed N] [--mind PATH] [--save PATH] [--frozen]
 //! dianoia live decide|learn ... [--admit-negative]
 //! dianoia census --mind PATH
@@ -52,7 +52,7 @@ fn main() {
 }
 
 fn print_help() {
-    println!("dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]");
+    println!("dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--candidate-slots N] [--save PATH]");
     println!("dianoia session --world grid [--seed N] [--steps N] [--mind PATH] [--save PATH] [--frozen]");
     println!("dianoia live decide --world NAME --bits 1,4 --actions N [--mind PATH] [--step N] [--seed N] [--admit-negative]");
     println!(
@@ -73,6 +73,10 @@ fn cmd_demo(args: &Args) -> i32 {
     }
     if let Some(evals) = args.get_u32("evals") {
         cfg.evals = evals;
+    }
+    if let Some(slots) = args.get("candidate-slots") {
+        // A value that is not a number becomes 0, which run_demo refuses.
+        cfg.candidate_slots = slots.parse().unwrap_or(0);
     }
     match run_demo(&cfg) {
         Ok(report) => {

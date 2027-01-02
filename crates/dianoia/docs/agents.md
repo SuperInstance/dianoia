@@ -9,7 +9,7 @@ The demo is a before-and-after integer score. It is not a proof.
 ## Call
 
 ```text
-dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--save PATH]
+dianoia demo [--world bandit] [--sessions N] [--evals N] [--seed N] [--candidate-slots N] [--save PATH]
 dianoia session --world grid [--seed N] [--wseed N] [--episode N] [--steps N] [--mind PATH] [--save PATH] [--frozen]
 dianoia live decide --world NAME --bits 1,4 --actions N [--mind PATH] [--step N] [--seed N] [--admit-negative]
 dianoia live learn --world NAME --bits 1,4 --action I --actions N --reward R --mind PATH [--save PATH] [--terminal] [--admit-negative]

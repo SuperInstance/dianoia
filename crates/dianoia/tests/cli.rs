@@ -160,3 +160,40 @@ fn chess_demo_prints_outcomes_beside_the_identity() {
     );
     assert_eq!(key_value(&stdout, "trained-reward-sum"), "0", "{stdout}");
 }
+
+#[test]
+fn the_cache_size_is_a_demo_setting() {
+    let demo = |slots: &str| {
+        let args = [
+            "demo",
+            "--world",
+            "sequence",
+            "--sessions",
+            "6",
+            "--evals",
+            "2",
+            "--candidate-slots",
+            slots,
+        ];
+        dianoia().args(args).output().expect("dianoia")
+    };
+    let plain = run(&[
+        "demo",
+        "--world",
+        "sequence",
+        "--sessions",
+        "6",
+        "--evals",
+        "2",
+    ]);
+    assert_eq!(String::from_utf8(demo("512").stdout).unwrap(), plain);
+    assert_ne!(String::from_utf8(demo("4096").stdout).unwrap(), plain);
+    for bad in ["0", "65537", "many"] {
+        let out = demo(bad);
+        assert!(!out.status.success(), "{bad}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("1 to 65536"),
+            "{bad}"
+        );
+    }
+}
