@@ -1,6 +1,9 @@
 # Plan: a better sequence mind
 
-Status: proposed 2027-01-01. Nothing here is built. It waits for Casey's agreement.
+Status: ended 2027-01-01 without the final run. Casey agreed the plan. Step 1 passed: 60% to 80% of
+two-symbol rules were lost. Step 2 raised the mean on seeds 1 to 4 only from -88 to -73, so the change
+could not reach +75 and seeds 11 to 18 were left unused. Crowding is real and is not the main cause.
+See section 12 of `RESULTS.md`. The rest of this page is the plan as agreed.
 Base: `main` at 4ea8586 (0.3.1). CPU only.
 
 ## Where it stands

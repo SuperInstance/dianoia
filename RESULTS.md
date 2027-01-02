@@ -220,7 +220,23 @@ A sequence save after every session matched uninterrupted growth: frozen
 sum `-104`, 311 concepts. The sequence mind is still below the
 main-successor sum of `348`.
 
-## 12. Open items
+## 12. Thor, growth settings on the sequence world
+
+The candidate cache size is now a setting, and the demo takes every growth setting. Defaults are
+unchanged. Mean frozen sums, 30 sessions, 8 evaluations:
+
+| settings | seeds 1 to 4 | seeds 21 to 28 |
+|----------|--------------|----------------|
+| defaults (512 slots, support 24) | -88 | -135 |
+| 4,096 slots | -73 | not run |
+| 4,096 slots, support 8, negative concepts | 80 | **-12** |
+
+The last row was chosen on seeds 1 to 4 and then tested once on seeds 21 to 28, registered beforehand
+as E12 in SuperInstance/thor-experiments. It won 6 of 8 seeds where the rule was all 8, and missed the
+goal of 75. It is not a default. On seeds 1 to 4 it also lowered the mean grid score from 178 to 126.
+A plain counting table with the same training averages about 235, so the gap is still open.
+
+## 13. Open items
 
 - Exception concepts and per-world concept budgets.
 - A `Prior`-style world model behind the concepts (the direction the

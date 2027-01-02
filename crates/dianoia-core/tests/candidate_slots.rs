@@ -157,3 +157,34 @@ mod dianoia_core_test_world {
         }
     }
 }
+
+#[test]
+fn a_resized_facet_under_default_settings_still_round_trips() {
+    let mut m = mind(64);
+    crowd(&mut m, 40, 5);
+    m.config.candidate_slots = CAND_SLOTS;
+    let back = Mind::decode(&m.encode()).unwrap();
+    assert_eq!(back.facets[0].cands, m.facets[0].cands);
+}
+
+/// Two rules propose eight conjunctions. Eight slots hold them all only if a collision moves on.
+#[test]
+fn a_collision_takes_the_next_free_slot() {
+    let mut m = mind(8);
+    let cfg = m.config.as_ref();
+    let f = m.new_facet(world_id("pair", 1, &[]), "pair");
+    m.facets.push(f);
+    for (a, b) in [(1, 2), (3, 4)] {
+        let mut world_obs = Obs::ZERO;
+        world_obs.set(a);
+        world_obs.set(b);
+        let seen = SeenStep {
+            world_obs,
+            tag: 1,
+            count: 2,
+            active: Vec::new(),
+        };
+        learn_step(&mut m.facets[0], &seen, 1, &cfg);
+    }
+    assert_eq!(m.facets[0].candidate_count(), 8);
+}
