@@ -9,11 +9,12 @@ it when the mind is the only piece you need.
 
 ```toml
 [dependencies]
-dianoia-core = "0.2.0"
+dianoia-core = "0.3.1"
 ```
 
 Implement `dianoia_core::World`, then call `run_session`. For one decision
 now and one outcome later, use `dianoia_core::live`.
 
 The all-in-one crate `dianoia` wraps this mind with the example worlds and
-a demo command. The longer guide is `docs/components.md` in that crate.
+a demo command. The demo is a demo. It is not a proof. The longer guide
+for this crate is `docs/guide.md`. `docs/agents.md` is the call contract.

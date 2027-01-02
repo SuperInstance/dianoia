@@ -9,8 +9,8 @@ goal pays +33, the trap pays −15, and the episode ends after 24 steps.
 
 ```toml
 [dependencies]
-dianoia-core = "0.2.0"
-dianoia-worlds = "0.2.0"
+dianoia-core = "0.3.1"
+dianoia-worlds = "0.3.1"
 ```
 
 Chess is the default feature. Disable default features to leave
@@ -21,4 +21,8 @@ or the stream. The world id stays put, so the episodes count into one
 facet.
 
 For the demo command, depend on `dianoia` instead. For the mind alone,
-depend on `dianoia-core`.
+depend on `dianoia-core`. The published chess demo stays on the start
+position. Current chess is not strong.
+
+`docs/guide.md` describes the worlds. `docs/agents.md` is the call
+contract.

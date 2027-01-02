@@ -21,5 +21,9 @@ eligibility trace. A closed-world `--world` name uses that world's facet
 key.
 
 The single command `dianoia`, from the `dianoia` crate, is the shorter
-proof: it trains a blank mind and prints the score before and after.
+demo: it trains a blank mind and prints the score before and after.
+The demo is a before-and-after integer score. It is not a proof.
 Use this crate when you want the separate tools.
+
+`docs/guide.md` walks through the host tools. `docs/agents.md` is the
+call contract for a program that drives those binaries.

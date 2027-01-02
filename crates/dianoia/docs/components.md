@@ -1,7 +1,8 @@
 # Using the component crates
 
-The `dianoia` crate is the proof in one dependency. The same mind is split
-so a smaller program can take only the piece it needs.
+The `dianoia` crate is the demo in one dependency. The same mind is split
+so a smaller program can take only the piece it needs. The demo is a
+before-and-after integer score. It is not a proof.
 
 ## dianoia-core
 
@@ -10,7 +11,7 @@ dependency is `plato-room-core`. It has no worlds and no files.
 
 ```toml
 [dependencies]
-dianoia-core = "0.2.0"
+dianoia-core = "0.3.1"
 ```
 
 You supply a type that implements `dianoia_core::World`:
@@ -65,15 +66,15 @@ sequence, tic-tac-toe, and chess.
 
 ```toml
 [dependencies]
-dianoia-core = "0.2.0"
-dianoia-worlds = "0.2.0"
+dianoia-core = "0.3.1"
+dianoia-worlds = "0.3.1"
 ```
 
 Chess is on by default. Drop it when the binary should not link
 `chess-core`:
 
 ```toml
-dianoia-worlds = { version = "0.2.0", default-features = false }
+dianoia-worlds = { version = "0.3.1", default-features = false }
 ```
 
 Call `begin_episode` before `run_session`. The episode number changes the
